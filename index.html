@@ -195,7 +195,7 @@ main{padding-bottom:40px}
     <h2 id="ftitle">Edit student</h2>
     <label>Name<input id="f-n" autocomplete="off" required></label>
     <div class="two">
-      <label>Class<input id="f-c" autocomplete="off"></label>
+      <label>Class<input id="f-c" autocomplete="off" placeholder="e.g. 2 or 2-C"></label>
       <label>Blk<input id="f-b" autocomplete="off" list="blks"></label>
     </div>
     <label>Contact number<input id="f-p" type="tel" inputmode="tel" autocomplete="off"></label>
@@ -225,10 +225,13 @@ let students=[],days={},editing=null,delArm=false,back=null,tt=0;
 const st={date:today(),view:'day',filter:'all',q:'',month:today().slice(0,7)};
 
 const isP=(id,dt=st.date)=>days[dt]?.[id]===true;
-// Grouped by class (1, 2, 3, 4, 4-G, 5, 6; no class last), then block, then list order.
-const nat=(x,y)=>x.localeCompare(y,undefined,{numeric:true});
-const byOrder=(a,b)=>((!a.c)-(!b.c))||nat(a.c,b.c)||nat(a.b,b.b)||(a.o-b.o)||a.n.localeCompare(b.n);
-const grpName=c=>c?'Class '+esc(c):'No class';
+// Grouped by primary level: the first number in the class, so "2-C" and "6C" are Primary 2 and 6.
+// No level goes last; within a level, students keep their list (import) order.
+const lvl=c=>{const m=String(c).match(/\d+/);return m?+m[0]:0};
+const byOrder=(a,b)=>((!lvl(a.c))-(!lvl(b.c)))||(lvl(a.c)-lvl(b.c))||(a.o-b.o)||a.n.localeCompare(b.n);
+const grpName=l=>l?'Primary '+l:'No level';
+// A class worth showing on the row: more than just the level, e.g. "2-C" but not "2".
+const cls=c=>c&&!/^\s*[Pp]?\d+\s*$/.test(c)?'Class '+esc(c):'';
 
 function note(msg){const n=$('#note');n.textContent=msg||'';n.hidden=!msg}
 
@@ -324,7 +327,7 @@ function toast(msg,undo){
 function row(s){
   const p=isP(s.id),tel=s.p.replace(/[^\d+]/g,'');
   const phone=s.p?`<a class="ph" href="tel:${esc(tel)}">${esc(s.p)}</a>`:`<button class="addph" data-ed="${esc(s.id)}" data-fp="1">Add number</button>`;
-  return `<div class="row${p?' on':''}"><label class="hit"><input type="checkbox" id="ck-${esc(s.id)}" data-id="${esc(s.id)}"${p?' checked':''}><span class="box"></span><span class="nm">${esc(s.n)}</span></label><div class="meta"><span>${s.b?'Blk '+esc(s.b):'No block'}</span>${phone}</div><button class="ed" data-ed="${esc(s.id)}" aria-label="Edit ${esc(s.n)}">${pen}</button></div>`;
+  return `<div class="row${p?' on':''}"><label class="hit"><input type="checkbox" id="ck-${esc(s.id)}" data-id="${esc(s.id)}"${p?' checked':''}><span class="box"></span><span class="nm">${esc(s.n)}</span></label><div class="meta">${cls(s.c)?`<span>${cls(s.c)}</span>`:''}<span>${s.b?'Blk '+esc(s.b):'No block'}</span>${phone}</div><button class="ed" data-ed="${esc(s.id)}" aria-label="Edit ${esc(s.n)}">${pen}</button></div>`;
 }
 
 function renderList(){
@@ -332,11 +335,12 @@ function renderList(){
   if(!students.length){L.innerHTML='<div class="empty"><p>No students yet. Import your bus list from a spreadsheet saved as CSV. It needs a column headed <b>Name</b>. Columns headed <b>CS</b> or <b>Class</b>, <b>Blk</b> and <b>Contact</b> are picked up too.</p><div class="ea"><button class="pri" data-csv>Import CSV</button><button data-add>Add a student</button></div></div>';return}
   const q=st.q.trim().toLowerCase(),g=new Map(),all=new Map();
   for(const s of students){
-    if(!all.has(s.c))all.set(s.c,[]);all.get(s.c).push(s);
+    const k=lvl(s.c);
+    if(!all.has(k))all.set(k,[]);all.get(k).push(s);
     if(q&&!s.n.toLowerCase().includes(q))continue;
     const p=isP(s.id);
     if((st.filter==='not'&&p)||(st.filter==='yes'&&!p))continue;
-    if(!g.has(s.c))g.set(s.c,[]);g.get(s.c).push(s);
+    if(!g.has(k))g.set(k,[]);g.get(k).push(s);
   }
   if(!g.size){
     L.innerHTML=`<div class="empty"><p>${st.filter==='not'&&!q?'Everyone is marked present.':st.filter==='yes'&&!q?'No one is marked present yet.':'No one matches that search.'}</p></div>`;
@@ -364,9 +368,9 @@ function renderMonth(){
   let lastB=null;
   const body=students.map(s=>{
     let g='';
-    if(s.c!==lastB){lastB=s.c;g=`<tr class="gr"><th colspan="${dts.length+2}" scope="colgroup">${grpName(s.c)}</th></tr>`}
+    if(lvl(s.c)!==lastB){lastB=lvl(s.c);g=`<tr class="gr"><th colspan="${dts.length+2}" scope="colgroup">${grpName(lastB)}</th></tr>`}
     const n=dts.filter(d=>isP(s.id,d)).length;
-    return g+`<tr><th scope="row">${esc(s.n)}<small>${s.b?'Blk '+esc(s.b):''}</small></th>${dts.map(d=>isP(s.id,d)?'<td><span class="pp" title="Present"></span></td>':'<td><span class="aa" title="Not present">–</span></td>').join('')}<td class="tt">${n}</td></tr>`;
+    return g+`<tr><th scope="row">${esc(s.n)}<small>${[cls(s.c),s.b?'Blk '+esc(s.b):''].filter(Boolean).join(' · ')}</small></th>${dts.map(d=>isP(s.id,d)?'<td><span class="pp" title="Present"></span></td>':'<td><span class="aa" title="Not present">–</span></td>').join('')}<td class="tt">${n}</td></tr>`;
   }).join('');
   const foot=`<tr><th scope="row">Present</th>${dts.map(d=>`<td class="tt">${students.filter(s=>isP(s.id,d)).length}</td>`).join('')}<td></td></tr>`;
   M.innerHTML=`<div class="scroll"><table class="mt"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
