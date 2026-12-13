@@ -26,15 +26,16 @@ h1{font:700 clamp(32px,6vw,46px)/1.05 "Barlow Condensed",Barlow,sans-serif;margi
 .tabs{display:flex;border:2px solid #151515;border-radius:999px;overflow:hidden}
 .tabs button{border:0;background:none;padding:0 18px;min-height:40px;font-weight:600;color:#151515}
 .tabs button[aria-pressed=true]{background:#151515;color:#ffc21a}
-.dayrow,.monrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:10px 0 12px}
-.dayrow[hidden],.monrow[hidden]{display:none}
+.row2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:10px 0 12px}
 .dnav{display:flex;align-items:center;gap:6px}
+.dnav[hidden],.tally[hidden]{display:none}
+#trip button{min-height:44px;min-width:84px}
 .nb{width:44px;height:44px;border:2px solid #151515;border-radius:50%;background:none;color:#151515;font:700 24px/1 Barlow,sans-serif;display:grid;place-items:center;padding:0 0 3px}
 .dpick{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;font-size:19px;white-space:nowrap}
 .dpick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .dpick:focus-within{outline:3px solid #151515;outline-offset:1px;border-radius:6px}
 .tod{border:0;background:#151515;color:#ffc21a;border-radius:999px;min-height:36px;padding:0 14px;font-weight:600}
-.tally{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.tally{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding-bottom:12px}
 .tally b{font:700 44px/1 "Barlow Condensed",sans-serif}
 .tally>span{font-weight:600}
 .tally em{font-style:normal;font-weight:700;margin-left:8px;display:inline-flex;align-items:center;gap:6px}
@@ -84,7 +85,7 @@ main{padding-bottom:40px}
 .bk label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 .bk input{position:absolute;opacity:0;width:1px;height:1px}
 
-.monrow b{font:700 24px/1 "Barlow Condensed",sans-serif;min-width:9ch;text-align:center}
+#mlabel{font:700 24px/1 "Barlow Condensed",sans-serif;min-width:9ch;text-align:center}
 .mbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 10px}
 .mbar p{margin:0;color:var(--mute);font-weight:500}
 .mt{border-collapse:collapse;font-size:14px}
@@ -92,7 +93,9 @@ main{padding-bottom:40px}
 .mt thead th{vertical-align:bottom;border-bottom:3px solid var(--ink)}
 .mt tbody th,.mt tfoot th,.mt thead th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;white-space:normal;min-width:150px;max-width:210px;font-weight:600;line-height:1.25}
 .mt tbody th small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.mt tr.gr th{font:700 18px/1 "Barlow Condensed",sans-serif;padding-top:16px;max-width:none}
+/* The group cell spans the whole table, so it can't stick itself; its label sticks inside it instead. */
+.mt tr.gr th{position:static;font:700 18px/1 "Barlow Condensed",sans-serif;padding-top:16px;max-width:none}
+.mt tr.gr th span{display:inline-block;position:sticky;left:8px}
 .dh{border:0;background:none;padding:4px 2px;font-weight:700;font-size:16px;line-height:1.1;min-width:36px;min-height:44px;border-radius:6px}
 .dh small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
 .dh:hover{background:var(--soft)}
@@ -107,8 +110,8 @@ main{padding-bottom:40px}
 .sheet{width:min(460px,100%);background:var(--card);color:var(--ink);border-radius:16px;padding:20px;display:grid;gap:12px;max-height:calc(100% - 16px);overflow:auto}
 .sheet h2{margin:0;font:700 30px/1.05 "Barlow Condensed",sans-serif}
 .sheet label{display:grid;gap:4px;font-weight:600;font-size:15px}
-.sheet input{min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
-.sheet input:focus{border-color:var(--ink);outline:none}
+.sheet input,.sheet select{min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.sheet input:focus,.sheet select:focus{border-color:var(--ink);outline:none}
 .sheet input[aria-invalid=true]{border-color:var(--red)}
 .ferr{margin:-6px 0 0;color:var(--red);font-size:14px;font-weight:600}
 .ferr[hidden]{display:none}
@@ -138,22 +141,21 @@ main{padding-bottom:40px}
       <h1>Bus attendance</h1>
       <nav class="tabs" aria-label="View"><button id="t-day" aria-pressed="true">Day</button><button id="t-month" aria-pressed="false">Month</button></nav>
     </div>
-    <div class="dayrow" id="dayrow">
-      <div class="dnav">
+    <div class="row2">
+      <div class="dnav" id="dayrow">
         <button class="nb" id="prev" aria-label="Previous day">‹</button>
         <label class="dpick"><span id="dlabel">Today</span><input type="date" id="date" aria-label="Choose a date"></label>
         <button class="nb" id="next" aria-label="Next day">›</button>
         <button class="tod" id="tod" hidden>Today</button>
       </div>
-      <div class="tally" aria-live="polite"><b id="pc">0</b><span>/ <span id="tot">0</span> present</span><em id="miss"></em></div>
-    </div>
-    <div class="monrow" id="monrow" hidden>
-      <div class="dnav">
+      <div class="dnav" id="monrow" hidden>
         <button class="nb" id="mprev" aria-label="Previous month">‹</button>
         <b id="mlabel">Month</b>
         <button class="nb" id="mnext" aria-label="Next month">›</button>
       </div>
+      <nav class="tabs" id="trip" aria-label="Trip"><button data-t="go" aria-pressed="true">Going</button><button data-t="ret" aria-pressed="false">Return</button></nav>
     </div>
+    <div class="tally" id="tally" aria-live="polite"><b id="pc">0</b><span>/ <span id="tot">0</span> present</span><em id="miss"></em></div>
   </div>
   <div class="prog" id="prog"><i id="bar"></i></div>
 </header>
@@ -203,6 +205,7 @@ main{padding-bottom:40px}
     </div>
     <label>Contact number<input id="f-p" type="tel" inputmode="numeric" autocomplete="off" placeholder="8 digits" aria-describedby="f-perr"></label>
     <p class="ferr" id="f-perr" hidden>Enter an 8-digit number, or leave it blank.</p>
+    <label>Trip<select id="f-t"><option value="both">Both ways</option><option value="go">Going only</option><option value="ret">Return only</option></select></label>
     <div class="acts"><button type="button" class="del" id="f-del">Remove</button><span></span><button type="button" id="f-x">Cancel</button><button type="submit" class="pri">Save</button></div>
   </form>
 </div>
@@ -227,8 +230,17 @@ const shift=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const shiftM=(s,n)=>{const d=parse(s+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)};
 const pen='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 
-let students=[],days={},editing=null,delArm=false,back=null,tt=0;
-const st={date:today(),view:'day',filter:'all',q:'',month:today().slice(0,7)};
+// Attendance is kept per trip: att.go (going, pick-up) and att.ret (return, drop-off), each {date:{studentId:true}}.
+// `days` always points at the selected trip's record. Students have t: 'both', 'go' or 'ret'.
+let students=[],att={go:{},ret:{}},days=att.go,editing=null,delArm=false,back=null,tt=0;
+// Open on the going trip before noon and the return trip after.
+const st={date:today(),view:'day',filter:'all',q:'',month:today().slice(0,7),trip:new Date().getHours()<12?'go':'ret'};
+const TRIP={go:'going',ret:'return'};
+const onTrip=s=>s.t==='both'||s.t===st.trip;
+const riders=()=>students.filter(onTrip);
+function setData(d){students=d.students;att=d.att;days=att[st.trip]}
+// Reads a trip value from a CSV or backup: "Pick-up only" / "Going" → go, "Drop-off only" / "Return" → ret.
+const tripOf=v=>{v=String(v||'').trim().toLowerCase();if(!v||v.includes('both'))return 'both';if(/^(go|pick|am\b|morning|to school)/.test(v))return 'go';if(/^(ret|drop|pm\b|afternoon|home)/.test(v))return 'ret';return 'both'};
 
 const isP=(id,dt=st.date)=>days[dt]?.[id]===true;
 // Grouped by primary level: the first number in the class, so "2-C" and "6C" are Primary 2 and 6.
@@ -244,16 +256,17 @@ function note(msg){const n=$('#note');n.textContent=msg||'';n.hidden=!msg}
 // ---- local storage ----
 function clean(d){
   const ss=Array.isArray(d?.students)?d.students:[];
-  const s=ss.map((x,i)=>({id:String(x.id||('s'+i)),n:String(x.n??''),c:String(x.c??''),b:String(x.b??''),p:String(x.p??''),o:Number(x.o)||0})).filter(x=>x.n);
-  const dd={};
-  if(d?.days&&typeof d.days==='object')for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object'){dd[k]={};for(const [id,p] of Object.entries(v))if(p===true)dd[k][id]=true}
-  return {students:s.sort(byOrder),days:dd};
+  const s=ss.map((x,i)=>({id:String(x.id||('s'+i)),n:String(x.n??''),c:String(x.c??''),b:String(x.b??''),p:String(x.p??''),o:Number(x.o)||0,t:['go','ret','both'].includes(x.t)?x.t:'both'})).filter(x=>x.n);
+  const days1=o=>{const dd={};if(o&&typeof o==='object')for(const [k,v] of Object.entries(o))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object'){const m={};for(const [id,p] of Object.entries(v))if(p===true)m[id]=true;if(Object.keys(m).length)dd[k]=m}return dd};
+  // Version 1 data had one attendance record; it becomes the going trip's.
+  const a=d?.att?{go:days1(d.att.go),ret:days1(d.att.ret)}:{go:days1(d?.days),ret:{}};
+  return {students:s.sort(byOrder),att:a};
 }
 function load(){
   let raw=null;
   try{raw=localStorage.getItem(KEY)}catch{note('This browser is blocking storage, so ticks will be lost when the page closes.')}
-  if(raw){try{const d=clean(JSON.parse(raw));students=d.students;days=d.days;return}catch{note('Saved data could not be read. Restore a backup if you have one.')}}
-  students=[];days={};
+  if(raw){try{setData(clean(JSON.parse(raw)));return}catch{note('Saved data could not be read. Restore a backup if you have one.')}}
+  setData({students:[],att:{go:{},ret:{}}});
 }
 let seq=0;
 const newId=()=>'s'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,5);
@@ -286,10 +299,12 @@ function rosterFrom(rows){
   const ci=col(['cs','class','level']);
   const bi=col(['blk','block','pickup','stop']);
   const pi=col(['contact','contact number','contact no','contact no.','phone','phone number','mobile','tel','hp']);
+  const ti=col(['trip','trips','route']);
   const get=(r,i)=>i<0?'':String(r[i]||'').trim();
   // "9123 4567" or "+65 9123 4567" becomes "91234567"; anything that isn't 8 digits is kept as written.
   const tel=raw=>{const d=raw.replace(/\D/g,'').replace(/^65(?=\d{8}$)/,'');return /^\d{8}$/.test(d)?d:raw};
-  return rows.slice(hi+1).map(r=>({n:get(r,ni).replace(/\s+/g,' '),c:get(r,ci),b:get(r,bi).toUpperCase(),p:tel(get(r,pi))})).filter(x=>x.n);
+  // t is '' when the file says nothing about the trip, so a re-import doesn't overwrite it.
+  return rows.slice(hi+1).map(r=>({n:get(r,ni).replace(/\s+/g,' '),c:get(r,ci),b:get(r,bi).toUpperCase(),p:tel(get(r,pi)),t:get(r,ti)?tripOf(get(r,ti)):''})).filter(x=>x.n);
 }
 function importRoster(list){
   if(!list.length){toast('No names found. The file needs a column headed "Name".');return}
@@ -299,11 +314,11 @@ function importRoster(list){
   for(const x of list){
     const e=idx.get(x.n.toLowerCase());
     if(e){
-      const was=e.c+'|'+e.b+'|'+e.p;
-      if(x.c)e.c=x.c;if(x.b)e.b=x.b;if(x.p)e.p=x.p;
-      if(e.c+'|'+e.b+'|'+e.p!==was)upd++;
+      const was=[e.c,e.b,e.p,e.t].join('|');
+      if(x.c)e.c=x.c;if(x.b)e.b=x.b;if(x.p)e.p=x.p;if(x.t)e.t=x.t;
+      if([e.c,e.b,e.p,e.t].join('|')!==was)upd++;
     }else{
-      const s={id:newId(),n:x.n,c:x.c,b:x.b,p:x.p,o:++o};
+      const s={id:newId(),n:x.n,c:x.c,b:x.b,p:x.p,o:++o,t:x.t||'both'};
       next.push(s);idx.set(x.n.toLowerCase(),s);add++;
     }
   }
@@ -313,7 +328,7 @@ function importRoster(list){
   toast(msg,()=>{students=prev;save();render()});
 }
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({v:1,students,days}))}
+  try{localStorage.setItem(KEY,JSON.stringify({v:2,students,att}))}
   catch{note('Could not save. The browser may be blocking storage or be out of space.')}
 }
 function download(name,text,type){
@@ -340,9 +355,11 @@ function row(s){
 
 function renderList(){
   const L=$('#list'),fid=document.activeElement?.id;
-  if(!students.length){L.innerHTML='<div class="empty"><p>No students yet. Import your bus list from a spreadsheet saved as CSV. It needs a column headed <b>Name</b>. Columns headed <b>CS</b> or <b>Class</b>, <b>Blk</b> and <b>Contact</b> are picked up too.</p><div class="ea"><button class="pri" data-csv>Import CSV</button><button data-add>Add a student</button></div></div>';return}
+  if(!students.length){L.innerHTML='<div class="empty"><p>No students yet. Import your bus list from a spreadsheet saved as CSV. It needs a column headed <b>Name</b>. Columns headed <b>CS</b> or <b>Class</b>, <b>Blk</b>, <b>Contact</b> and <b>Trip</b> are picked up too.</p><div class="ea"><button class="pri" data-csv>Import CSV</button><button data-add>Add a student</button></div></div>';return}
+  const list=riders();
+  if(!list.length){L.innerHTML=`<div class="empty"><p>No students take the ${TRIP[st.trip]} trip.</p></div>`;return}
   const q=st.q.trim().toLowerCase(),g=new Map(),all=new Map();
-  for(const s of students){
+  for(const s of list){
     const k=lvl(s.c);
     if(!all.has(k))all.set(k,[]);all.get(k).push(s);
     if(q&&!s.n.toLowerCase().includes(q))continue;
@@ -365,27 +382,28 @@ const monthDays=()=>Object.keys(days).filter(d=>d.startsWith(st.month+'-')&&Obje
 
 function renderMonth(){
   $('#mlabel').textContent=fmtMon(st.month);
-  const dts=monthDays(),M=$('#mt');
-  if(!students.length||!dts.length){
-    M.innerHTML=`<div class="empty"><p>No attendance taken in ${esc(fmtMon(st.month))} yet.</p></div>`;
+  const dts=monthDays(),M=$('#mt'),list=riders();
+  if(!list.length||!dts.length){
+    M.innerHTML=`<div class="empty"><p>No ${TRIP[st.trip]} trip attendance taken in ${esc(fmtMon(st.month))} yet.</p></div>`;
     $('#csv').hidden=true;$('#msum').textContent='';return;
   }
   $('#csv').hidden=false;
-  $('#msum').textContent=`${dts.length} day${dts.length>1?'s':''} recorded. Tap a date to open it.`;
+  $('#msum').textContent=`${dts.length} day${dts.length>1?'s':''} recorded for the ${TRIP[st.trip]} trip. Tap a date to open it.`;
   const head=`<tr><th scope="col">Student</th>${dts.map(d=>{const x=parse(d);return `<th scope="col"><button class="dh" data-go="${d}" aria-label="Open ${esc(fmtDay(d))}">${x.getDate()}<small>${x.toLocaleDateString('en-GB',{weekday:'short'})}</small></button></th>`}).join('')}<th scope="col">Days</th></tr>`;
   let lastB=null;
-  const body=students.map(s=>{
+  const body=list.map(s=>{
     let g='';
-    if(lvl(s.c)!==lastB){lastB=lvl(s.c);g=`<tr class="gr"><th colspan="${dts.length+2}" scope="colgroup">${grpName(lastB)}</th></tr>`}
+    if(lvl(s.c)!==lastB){lastB=lvl(s.c);g=`<tr class="gr"><th colspan="${dts.length+2}" scope="colgroup"><span>${grpName(lastB)}</span></th></tr>`}
     const n=dts.filter(d=>isP(s.id,d)).length;
     return g+`<tr><th scope="row">${esc(s.n)}<small>${[cls(s.c),s.b?'Blk '+esc(s.b):''].filter(Boolean).join(' · ')}</small></th>${dts.map(d=>isP(s.id,d)?'<td><span class="pp" title="Present"></span></td>':'<td><span class="aa" title="Not present">–</span></td>').join('')}<td class="tt">${n}</td></tr>`;
   }).join('');
-  const foot=`<tr><th scope="row">Present</th>${dts.map(d=>`<td class="tt">${students.filter(s=>isP(s.id,d)).length}</td>`).join('')}<td></td></tr>`;
+  const foot=`<tr><th scope="row">Present</th>${dts.map(d=>`<td class="tt">${list.filter(s=>isP(s.id,d)).length}</td>`).join('')}<td></td></tr>`;
   M.innerHTML=`<div class="scroll"><table class="mt"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
 }
 
 function render(){
-  const tot=students.length,pr=students.filter(s=>isP(s.id)).length;
+  const list=riders(),tot=list.length,pr=list.filter(s=>isP(s.id)).length;
+  for(const b of document.querySelectorAll('#trip button'))b.setAttribute('aria-pressed',b.dataset.t===st.trip);
   $('#pc').textContent=pr;$('#tot').textContent=tot;
   const m=$('#miss');
   m.textContent=tot?(tot-pr?`${tot-pr} not yet`:'Everyone on board'):'';
@@ -402,7 +420,7 @@ function render(){
 function setView(v){
   st.view=v;
   $('#t-day').setAttribute('aria-pressed',v==='day');$('#t-month').setAttribute('aria-pressed',v==='month');
-  $('#day').hidden=v!=='day';$('#dayrow').hidden=v!=='day';$('#prog').hidden=v!=='day';
+  $('#day').hidden=v!=='day';$('#dayrow').hidden=v!=='day';$('#prog').hidden=v!=='day';$('#tally').hidden=v!=='day';
   $('#month').hidden=v!=='month';$('#monrow').hidden=v!=='month';
   render();
 }
@@ -416,18 +434,20 @@ function setP(dt,id,v){
 }
 
 function bulk(v){
-  if(!students.length)return;
-  const dt=st.date,prev=days[dt]?{...days[dt]}:null;
-  if(v)days[dt]=Object.fromEntries(students.map(s=>[s.id,true]));else delete days[dt];
+  const list=riders();
+  if(!list.length)return;
+  const D=days,dt=st.date,prev=D[dt]?{...D[dt]}:null;
+  if(v)D[dt]=Object.fromEntries(list.map(s=>[s.id,true]));else delete D[dt];
   save();render();
-  toast(v?'Everyone marked present':'All ticks cleared',()=>{if(prev)days[dt]=prev;else delete days[dt];save();render()});
+  // Undo restores the same trip's record, even if the view has switched trips since.
+  toast(v?'Everyone marked present':'All ticks cleared',()=>{if(prev)D[dt]=prev;else delete D[dt];save();render()});
 }
 
 function openEd(id,phone){
   editing=id;delArm=false;
   const s=students.find(x=>x.id===id);
   $('#ftitle').textContent=s?'Edit student':'Add student';
-  $('#f-n').value=s?.n||'';$('#f-c').value=s?.c||'';$('#f-b').value=s?.b||'';$('#f-p').value=phone8(s?.p);
+  $('#f-n').value=s?.n||'';$('#f-c').value=s?.c||'';$('#f-b').value=s?.b||'';$('#f-p').value=phone8(s?.p);$('#f-t').value=s?.t||'both';
   $('#f-perr').hidden=true;$('#f-p').removeAttribute('aria-invalid');
   $('#f-del').hidden=!s;$('#f-del').textContent='Remove';
   $('#ov').hidden=false;
@@ -435,6 +455,7 @@ function openEd(id,phone){
 }
 function closeEd(){$('#ov').hidden=true;editing=null;if(back?.isConnected)back.focus({preventScroll:true});back=null}
 
+for(const b of document.querySelectorAll('#trip button'))b.onclick=()=>{st.trip=b.dataset.t;days=att[st.trip];render()};
 $('#t-day').onclick=()=>setView('day');
 $('#t-month').onclick=()=>{st.month=st.date.slice(0,7);setView('month')};
 $('#prev').onclick=()=>{st.date=shift(st.date,-1);render()};
@@ -467,20 +488,20 @@ $('#csv').onclick=()=>{
   const dts=monthDays();
   const q=v=>{v=String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[['Name','Class','Blk','Contact',...dts.map(d=>{const x=parse(d);return `${x.getDate()}/${x.getMonth()+1}`}),'Days present'],
-    ...students.map(s=>[s.n,s.c,s.b,s.p,...dts.map(d=>isP(s.id,d)?'P':'A'),dts.filter(d=>isP(s.id,d)).length])];
-  download(`bus-attendance-${st.month}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+    ...riders().map(s=>[s.n,s.c,s.b,s.p,...dts.map(d=>isP(s.id,d)?'P':'A'),dts.filter(d=>isP(s.id,d)).length])];
+  download(`bus-attendance-${st.month}-${TRIP[st.trip]}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
 };
 
-$('#exp').onclick=()=>{download(`bus-attendance-backup-${today()}.json`,JSON.stringify({v:1,students,days},null,1),'application/json');toast('Backup downloaded')};
+$('#exp').onclick=()=>{download(`bus-attendance-backup-${today()}.json`,JSON.stringify({v:2,students,att},null,1),'application/json');toast('Backup downloaded')};
 $('#imp').addEventListener('change',async e=>{
   const file=e.target.files?.[0];e.target.value='';
   if(!file)return;
   try{
     const d=clean(JSON.parse(await file.text()));
     if(!d.students.length)throw 0;
-    const prev={students,days};
-    students=d.students;days=d.days;save();render();
-    toast(`Restored ${d.students.length} students`,()=>{students=prev.students;days=prev.days;save();render()});
+    const prev={students,att};
+    setData(d);save();render();
+    toast(`Restored ${d.students.length} students`,()=>{setData(prev);save();render()});
   }catch{toast('That file is not a bus attendance backup')}
 });
 
@@ -491,10 +512,10 @@ $('#f').addEventListener('submit',e=>{
   const p=$('#f-p').value;
   if(p&&!/^\d{8}$/.test(p)){$('#f-perr').hidden=false;$('#f-p').setAttribute('aria-invalid','true');$('#f-p').focus();return}
   const old=students.find(x=>x.id===editing);
-  const doc={id:old?.id||newId(),n,c:$('#f-c').value.trim(),b:$('#f-b').value.trim().toUpperCase(),p,o:old?old.o:Math.max(0,...students.map(x=>x.o))+1};
+  const doc={id:old?.id||newId(),n,c:$('#f-c').value.trim(),b:$('#f-b').value.trim().toUpperCase(),p,o:old?old.o:Math.max(0,...students.map(x=>x.o))+1,t:$('#f-t').value};
   students=[...students.filter(x=>x.id!==doc.id),doc].sort(byOrder);
   closeEd();save();render();
-  toast(old?'Saved':'Student added');
+  toast(onTrip(doc)?(old?'Saved':'Student added'):`Saved. ${n} only takes the ${TRIP[doc.t]} trip, so they're in the ${doc.t==='go'?'Going':'Return'} view.`);
 });
 $('#f-p').addEventListener('input',e=>{
   const el=e.target,d=phone8(el.value);
@@ -514,7 +535,7 @@ $('#f-del').onclick=()=>{
 };
 
 // Keep two open tabs in step.
-addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const d=clean(JSON.parse(e.newValue));students=d.students;days=d.days;render()}catch{}}});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{setData(clean(JSON.parse(e.newValue)));render()}catch{}}});
 
 load();
 setView('day');
