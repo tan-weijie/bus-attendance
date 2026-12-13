@@ -109,6 +109,9 @@ main{padding-bottom:40px}
 .sheet label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .sheet input{min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
 .sheet input:focus{border-color:var(--ink);outline:none}
+.sheet input[aria-invalid=true]{border-color:var(--red)}
+.ferr{margin:-6px 0 0;color:var(--red);font-size:14px;font-weight:600}
+.ferr[hidden]{display:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
 .acts button{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:none;font-weight:600}
@@ -196,13 +199,13 @@ main{padding-bottom:40px}
     <label>Name<input id="f-n" autocomplete="off" required></label>
     <div class="two">
       <label>Class<input id="f-c" autocomplete="off" placeholder="e.g. 2 or 2-C"></label>
-      <label>Blk<input id="f-b" autocomplete="off" list="blks"></label>
+      <label>Blk<input id="f-b" type="text" autocomplete="off" autocapitalize="characters"></label>
     </div>
-    <label>Contact number<input id="f-p" type="tel" inputmode="tel" autocomplete="off"></label>
+    <label>Contact number<input id="f-p" type="tel" inputmode="numeric" autocomplete="off" placeholder="8 digits" aria-describedby="f-perr"></label>
+    <p class="ferr" id="f-perr" hidden>Enter an 8-digit number, or leave it blank.</p>
     <div class="acts"><button type="button" class="del" id="f-del">Remove</button><span></span><button type="button" id="f-x">Cancel</button><button type="submit" class="pri">Save</button></div>
   </form>
 </div>
-<datalist id="blks"></datalist>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -212,6 +215,8 @@ const KEY='bus9-attendance';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pad=n=>String(n).padStart(2,'0');
+// Contact numbers are 8 digits. Keep digits only, and drop a +65 country code from a pasted number.
+const phone8=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length>8&&d.startsWith('65'))d=d.slice(2);return d.slice(0,8)};
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d||1)};
 const today=()=>iso(new Date());
@@ -281,7 +286,9 @@ function rosterFrom(rows){
   const bi=col(['blk','block','pickup','stop']);
   const pi=col(['contact','contact number','contact no','contact no.','phone','phone number','mobile','tel','hp']);
   const get=(r,i)=>i<0?'':String(r[i]||'').trim();
-  return rows.slice(hi+1).map(r=>({n:get(r,ni).replace(/\s+/g,' '),c:get(r,ci),b:get(r,bi).toUpperCase(),p:get(r,pi)})).filter(x=>x.n);
+  // "9123 4567" or "+65 9123 4567" becomes "91234567"; anything that isn't 8 digits is kept as written.
+  const tel=raw=>{const d=raw.replace(/\D/g,'').replace(/^65(?=\d{8}$)/,'');return /^\d{8}$/.test(d)?d:raw};
+  return rows.slice(hi+1).map(r=>({n:get(r,ni).replace(/\s+/g,' '),c:get(r,ci),b:get(r,bi).toUpperCase(),p:tel(get(r,pi))})).filter(x=>x.n);
 }
 function importRoster(list){
   if(!list.length){toast('No names found. The file needs a column headed "Name".');return}
@@ -387,7 +394,6 @@ function render(){
   $('#dlabel').textContent=fmtDay(st.date);$('#date').value=st.date;$('#tod').hidden=st.date===today();
   for(const b of document.querySelectorAll('.chips button'))b.setAttribute('aria-pressed',b.dataset.f===st.filter);
   $('.bulk').hidden=!tot;
-  $('#blks').innerHTML=[...new Set(students.map(s=>s.b).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('');
   renderList();
   if(st.view==='month')renderMonth();
 }
@@ -420,7 +426,8 @@ function openEd(id,phone){
   editing=id;delArm=false;
   const s=students.find(x=>x.id===id);
   $('#ftitle').textContent=s?'Edit student':'Add student';
-  $('#f-n').value=s?.n||'';$('#f-c').value=s?.c||'';$('#f-b').value=s?.b||'';$('#f-p').value=s?.p||'';
+  $('#f-n').value=s?.n||'';$('#f-c').value=s?.c||'';$('#f-b').value=s?.b||'';$('#f-p').value=phone8(s?.p);
+  $('#f-perr').hidden=true;$('#f-p').removeAttribute('aria-invalid');
   $('#f-del').hidden=!s;$('#f-del').textContent='Remove';
   $('#ov').hidden=false;
   (phone?$('#f-p'):$('#f-n')).focus();
@@ -480,11 +487,18 @@ $('#f').addEventListener('submit',e=>{
   e.preventDefault();
   const n=$('#f-n').value.trim();
   if(!n){$('#f-n').focus();return}
+  const p=$('#f-p').value;
+  if(p&&!/^\d{8}$/.test(p)){$('#f-perr').hidden=false;$('#f-p').setAttribute('aria-invalid','true');$('#f-p').focus();return}
   const old=students.find(x=>x.id===editing);
-  const doc={id:old?.id||newId(),n,c:$('#f-c').value.trim(),b:$('#f-b').value.trim().toUpperCase(),p:$('#f-p').value.trim(),o:old?old.o:Math.max(0,...students.map(x=>x.o))+1};
+  const doc={id:old?.id||newId(),n,c:$('#f-c').value.trim(),b:$('#f-b').value.trim().toUpperCase(),p,o:old?old.o:Math.max(0,...students.map(x=>x.o))+1};
   students=[...students.filter(x=>x.id!==doc.id),doc].sort(byOrder);
   closeEd();save();render();
   toast(old?'Saved':'Student added');
+});
+$('#f-p').addEventListener('input',e=>{
+  const el=e.target,d=phone8(el.value);
+  if(el.value!==d)el.value=d;
+  $('#f-perr').hidden=true;el.removeAttribute('aria-invalid');
 });
 $('#f-x').onclick=closeEd;
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeEd()});
