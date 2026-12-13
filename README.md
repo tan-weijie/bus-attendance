@@ -1,0 +1,32 @@
+# Bus attendance
+
+A small web app for taking school bus attendance on a phone: tick each student as they board, see who is still missing, and keep each student's class, block and contact number at hand.
+
+It is a single `index.html` with no server and no database.
+
+## Your data stays on your device
+
+Student names, contact numbers and attendance are saved in the browser you use (localStorage). None of it is uploaded, and none of it is in this repo. This means:
+
+- Each phone or browser keeps its own list. Import the CSV once on each device.
+- Clearing browser data erases the list. Use **Download backup** now and then, and **Restore backup** to bring it back.
+- On iPhone, use Safari's **Add to Home Screen**. Safari can clear saved data for sites you haven't opened in about a week, but Home Screen apps are exempt.
+
+## Importing students
+
+Click **Import CSV** and choose a spreadsheet saved as CSV (in Google Sheets: File → Download → Comma-separated values).
+
+- It needs a column headed **Name**.
+- Columns headed **CS** or **Class**, **Blk**, and **Contact** are read too, if present.
+- Title rows above the header, extra columns and blank rows are ignored.
+- Importing again matches students by name: new students are added and changed details are updated. Nobody is removed or duplicated.
+
+## Using it
+
+- **Day**: tick students present. Use ‹ › to change the date, and the **Not yet** filter to see who's missing. Students are grouped by class.
+- **Month**: a grid of every day with attendance taken, with totals. **Download CSV** exports it for a spreadsheet.
+- Tap the pencil icon on a student to edit their details or remove them, or use **Add student**.
+
+## Running it locally
+
+Open `index.html` in a browser, or serve the folder with any static file server, such as `npx http-server .`.

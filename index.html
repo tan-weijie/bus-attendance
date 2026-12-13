@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bus 9 attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13120f);--ink:light-dark(#151515,#f4f1e8);--mute:light-dark(#5b5649,#aba493);--line:light-dark(#ebe7dc,#2d2b24);--soft:light-dark(#fff5cc,#2c250f);--red:light-dark(#b51c14,#ff8072);--bus:light-dark(#ffc21a,#f2b400);--tb:light-dark(#151515,#ffc21a);--tk:light-dark(#ffc21a,#151515);--card:light-dark(#ffffff,#1c1b17)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:150px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding-inline:max(16px,4vw,env(safe-area-inset-left,0px))}
+.scroll{overflow-x:auto}
+
+header{position:sticky;top:0;z-index:5;background:var(--bus);color:#151515}
+header :focus-visible{outline-color:#151515}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding-top:14px}
+h1{font:700 clamp(32px,6vw,46px)/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0;flex:1 1 auto}
+.tabs{display:flex;border:2px solid #151515;border-radius:999px;overflow:hidden}
+.tabs button{border:0;background:none;padding:0 18px;min-height:40px;font-weight:600;color:#151515}
+.tabs button[aria-pressed=true]{background:#151515;color:#ffc21a}
+.dayrow,.monrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:10px 0 12px}
+.dayrow[hidden],.monrow[hidden]{display:none}
+.dnav{display:flex;align-items:center;gap:6px}
+.nb{width:44px;height:44px;border:2px solid #151515;border-radius:50%;background:none;color:#151515;font:700 24px/1 Barlow,sans-serif;display:grid;place-items:center;padding:0 0 3px}
+.dpick{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;font-size:19px;white-space:nowrap}
+.dpick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.dpick:focus-within{outline:3px solid #151515;outline-offset:1px;border-radius:6px}
+.tod{border:0;background:#151515;color:#ffc21a;border-radius:999px;min-height:36px;padding:0 14px;font-weight:600}
+.tally{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.tally b{font:700 44px/1 "Barlow Condensed",sans-serif}
+.tally>span{font-weight:600}
+.tally em{font-style:normal;font-weight:700;margin-left:8px;display:inline-flex;align-items:center;gap:6px}
+.tally em::before{content:"";width:10px;height:10px;border-radius:50%;background:#b51c14}
+.tally em.ok::before{background:#151515}
+.tally em:empty{display:none}
+.prog{height:6px;background:rgba(0,0,0,.13)}
+.prog[hidden]{display:none}
+.prog i{display:block;height:100%;width:0;background:#151515;transition:width .25s}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+
+main{padding-bottom:40px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding:16px 0 6px}
+#q{flex:1 1 200px;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+#q:focus{border-color:var(--ink);outline:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.chips button span{color:var(--mute);font-weight:500;margin-left:2px}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chips button[aria-pressed=true] span{color:inherit;opacity:.75}
+.note{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:500}
+
+.grp h2{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ink);font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.grp h2 small{font:600 16px Barlow,sans-serif;color:var(--mute)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;column-gap:10px;align-items:center;padding:6px 6px 8px;margin-inline:-6px;border-bottom:1px solid var(--line)}
+.row.on{background:var(--soft)}
+.hit{grid-column:1/3;grid-row:1;position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.hit input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.box{position:relative;width:44px;height:44px;display:grid;place-items:center}
+.box::before{content:"";width:30px;height:30px;border:2.5px solid var(--ink);border-radius:8px;background:var(--card)}
+.hit input:checked+.box::before{background:var(--tb);border-color:var(--tb)}
+.hit input:checked+.box::after{content:"";position:absolute;left:50%;top:46%;width:9px;height:16px;border:solid var(--tk);border-width:0 3.5px 3.5px 0;transform:translate(-50%,-50%) rotate(45deg)}
+.hit input:focus-visible+.box::before{outline:3px solid var(--ink);outline-offset:2px}
+.nm{font-weight:600;font-size:18px;line-height:1.25}
+.meta{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:15px;color:var(--mute)}
+.ph{color:var(--ink);font-weight:600;text-decoration-thickness:1.5px;text-underline-offset:3px;padding:10px 6px;margin:-10px -6px}
+.addph{border:0;background:none;padding:10px 6px;margin:-10px -6px;color:var(--mute);text-decoration:underline dashed;text-underline-offset:3px}
+.ed{grid-column:3;grid-row:1/3;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mute);display:grid;place-items:center}
+.ed:hover{background:var(--line);color:var(--ink)}
+.empty{padding:40px 0;text-align:center;color:var(--mute);font-size:17px}
+.bulk{display:flex;flex-wrap:wrap;gap:10px;padding:24px 0}
+.bulk button,.mbar button,.bk button,.bk label{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:none;font-weight:600;display:inline-flex;align-items:center;cursor:pointer}
+.bulk .pri{background:var(--ink);color:var(--bg)}
+.bulk .sp{flex:1}
+.bk{border-top:1px solid var(--line);padding:20px 0 calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bk p{margin:0 auto 0 0;color:var(--mute);font-size:15px;flex:1 1 260px}
+.bk label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.bk input{position:absolute;opacity:0;width:1px;height:1px}
+
+.monrow b{font:700 24px/1 "Barlow Condensed",sans-serif;min-width:9ch;text-align:center}
+.mbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 10px}
+.mbar p{margin:0;color:var(--mute);font-weight:500}
+.mt{border-collapse:collapse;font-size:14px}
+.mt th,.mt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.mt thead th{vertical-align:bottom;border-bottom:3px solid var(--ink)}
+.mt tbody th,.mt tfoot th,.mt thead th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;white-space:normal;min-width:150px;max-width:210px;font-weight:600;line-height:1.25}
+.mt tbody th small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.mt tr.gr th{font:700 18px/1 "Barlow Condensed",sans-serif;padding-top:16px;max-width:none}
+.dh{border:0;background:none;padding:4px 2px;font-weight:700;font-size:16px;line-height:1.1;min-width:36px;min-height:44px;border-radius:6px}
+.dh small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.dh:hover{background:var(--soft)}
+.pp{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--tb);vertical-align:middle}
+.aa{color:var(--mute)}
+.tt{font-weight:700}
+.mt tfoot th,.mt tfoot td{border-top:3px solid var(--ink);border-bottom:0}
+
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px}
+@media (min-width:600px){.ov{place-items:center}}
+.ov[hidden]{display:none}
+.sheet{width:min(460px,100%);background:var(--card);color:var(--ink);border-radius:16px;padding:20px;display:grid;gap:12px;max-height:calc(100% - 16px);overflow:auto}
+.sheet h2{margin:0;font:700 30px/1.05 "Barlow Condensed",sans-serif}
+.sheet label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.sheet input{min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.sheet input:focus{border-color:var(--ink);outline:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.acts button{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:none;font-weight:600}
+.acts .pri{background:var(--ink);color:var(--card)}
+.acts .del{border-color:var(--red);color:var(--red);margin-right:auto}
+.acts .del[hidden]+span{margin-right:auto}
+
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:#151515;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);font-weight:500}
+#toast[hidden]{display:none}
+#toast button{border:0;border-radius:8px;background:#ffc21a;color:#151515;font-weight:700;min-height:40px;padding:0 14px}
+#toast span:only-child{padding:8px 8px 8px 0}
+.bulk[hidden]{display:none}
+.empty p{max-width:46ch;margin:0 auto}
+.ea{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.ea button{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:none;font-weight:600;color:var(--ink)}
+.ea .pri{background:var(--ink);color:var(--bg)}
+.vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <h1>Bus 9 attendance</h1>
+      <nav class="tabs" aria-label="View"><button id="t-day" aria-pressed="true">Day</button><button id="t-month" aria-pressed="false">Month</button></nav>
+    </div>
+    <div class="dayrow" id="dayrow">
+      <div class="dnav">
+        <button class="nb" id="prev" aria-label="Previous day">‹</button>
+        <label class="dpick"><span id="dlabel">Today</span><input type="date" id="date" aria-label="Choose a date"></label>
+        <button class="nb" id="next" aria-label="Next day">›</button>
+        <button class="tod" id="tod" hidden>Today</button>
+      </div>
+      <div class="tally" aria-live="polite"><b id="pc">0</b><span>/ <span id="tot">0</span> present</span><em id="miss"></em></div>
+    </div>
+    <div class="monrow" id="monrow" hidden>
+      <div class="dnav">
+        <button class="nb" id="mprev" aria-label="Previous month">‹</button>
+        <b id="mlabel">Month</b>
+        <button class="nb" id="mnext" aria-label="Next month">›</button>
+      </div>
+    </div>
+  </div>
+  <div class="prog" id="prog"><i id="bar"></i></div>
+</header>
+
+<main class="wrap">
+  <p class="note" id="note" role="status" hidden></p>
+
+  <section id="day">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search a name" autocomplete="off" aria-label="Search a name">
+      <div class="chips" role="group" aria-label="Show">
+        <button data-f="all" aria-pressed="true">All <span id="c-all"></span></button>
+        <button data-f="not" aria-pressed="false">Not yet <span id="c-not"></span></button>
+        <button data-f="yes" aria-pressed="false">Present <span id="c-yes"></span></button>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="bulk">
+      <button id="all-in">Mark all present</button>
+      <button id="clear">Clear all ticks</button>
+      <span class="sp"></span>
+      <button id="add" class="pri">Add student</button>
+    </div>
+  </section>
+
+  <section id="month" hidden>
+    <div class="mbar"><p id="msum"></p><button id="csv" hidden>Download CSV</button></div>
+    <div id="mt"></div>
+  </section>
+
+  <div class="bk">
+    <p>Everything is saved in this browser on this device only. Download a backup now and then, since clearing browser data erases it.</p>
+    <button id="csvbtn">Import CSV</button>
+    <input type="file" id="csvin" class="vh" accept=".csv,.tsv,.txt,text/csv" tabindex="-1" aria-hidden="true">
+    <button id="exp">Download backup</button>
+    <label>Restore backup<input type="file" id="imp" accept=".json,application/json"></label>
+  </div>
+</main>
+
+<div class="ov" id="ov" hidden>
+  <form class="sheet" id="f" role="dialog" aria-modal="true" aria-labelledby="ftitle" novalidate>
+    <h2 id="ftitle">Edit student</h2>
+    <label>Name<input id="f-n" autocomplete="off" required></label>
+    <div class="two">
+      <label>Class<input id="f-c" autocomplete="off"></label>
+      <label>Blk<input id="f-b" autocomplete="off" list="blks"></label>
+    </div>
+    <label>Contact number<input id="f-p" type="tel" inputmode="tel" autocomplete="off"></label>
+    <div class="acts"><button type="button" class="del" id="f-del">Remove</button><span></span><button type="button" id="f-x">Cancel</button><button type="submit" class="pri">Save</button></div>
+  </form>
+</div>
+<datalist id="blks"></datalist>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const KEY='bus9-attendance';
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d||1)};
+const today=()=>iso(new Date());
+const fmtDay=s=>parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const fmtMon=s=>parse(s+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+const shift=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const shiftM=(s,n)=>{const d=parse(s+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)};
+const pen='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+
+let students=[],days={},editing=null,delArm=false,back=null,tt=0;
+const st={date:today(),view:'day',filter:'all',q:'',month:today().slice(0,7)};
+
+const isP=(id,dt=st.date)=>days[dt]?.[id]===true;
+// Grouped by class (1, 2, 3, 4, 4-G, 5, 6; no class last), then block, then list order.
+const nat=(x,y)=>x.localeCompare(y,undefined,{numeric:true});
+const byOrder=(a,b)=>((!a.c)-(!b.c))||nat(a.c,b.c)||nat(a.b,b.b)||(a.o-b.o)||a.n.localeCompare(b.n);
+const grpName=c=>c?'Class '+esc(c):'No class';
+
+function note(msg){const n=$('#note');n.textContent=msg||'';n.hidden=!msg}
+
+// ---- local storage ----
+function clean(d){
+  const ss=Array.isArray(d?.students)?d.students:[];
+  const s=ss.map((x,i)=>({id:String(x.id||('s'+i)),n:String(x.n??''),c:String(x.c??''),b:String(x.b??''),p:String(x.p??''),o:Number(x.o)||0})).filter(x=>x.n);
+  const dd={};
+  if(d?.days&&typeof d.days==='object')for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object'){dd[k]={};for(const [id,p] of Object.entries(v))if(p===true)dd[k][id]=true}
+  return {students:s.sort(byOrder),days:dd};
+}
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch{note('This browser is blocking storage, so ticks will be lost when the page closes.')}
+  if(raw){try{const d=clean(JSON.parse(raw));students=d.students;days=d.days;return}catch{note('Saved data could not be read. Restore a backup if you have one.')}}
+  students=[];days={};
+}
+let seq=0;
+const newId=()=>'s'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,5);
+
+// ---- CSV import ----
+// Finds the header row with a "Name" column, then picks up CS/Class, Blk and Contact columns if present.
+function parseCSV(t){
+  t=t.replace(/^﻿/,'');
+  const first=t.split(/\r?\n/).find(l=>l.trim())||'';
+  const sep=(first.split('\t').length>first.split(',').length)?'\t':',';
+  const rows=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===sep){r.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}
+    else f+=c;
+  }
+  if(f||r.length){r.push(f);rows.push(r)}
+  return rows;
+}
+function rosterFrom(rows){
+  const norm=s=>String(s||'').trim().toLowerCase();
+  const hi=rows.findIndex(r=>r.some(c=>['name','student','student name','name of student'].includes(norm(c))));
+  if(hi<0)return [];
+  const h=rows[hi].map(norm);
+  const col=keys=>h.findIndex(c=>keys.includes(c));
+  const ni=col(['name','student','student name','name of student']);
+  const ci=col(['cs','class','level']);
+  const bi=col(['blk','block','pickup','stop']);
+  const pi=col(['contact','contact number','contact no','contact no.','phone','phone number','mobile','tel','hp']);
+  const get=(r,i)=>i<0?'':String(r[i]||'').trim();
+  return rows.slice(hi+1).map(r=>({n:get(r,ni).replace(/\s+/g,' '),c:get(r,ci),b:get(r,bi).toUpperCase(),p:get(r,pi)})).filter(x=>x.n);
+}
+function importRoster(list){
+  if(!list.length){toast('No names found. The file needs a column headed "Name".');return}
+  const prev=students;
+  const next=students.map(s=>({...s})),idx=new Map(next.map(s=>[s.n.toLowerCase(),s]));
+  let add=0,upd=0,o=Math.max(0,...next.map(x=>x.o));
+  for(const x of list){
+    const e=idx.get(x.n.toLowerCase());
+    if(e){
+      const was=e.c+'|'+e.b+'|'+e.p;
+      if(x.c)e.c=x.c;if(x.b)e.b=x.b;if(x.p)e.p=x.p;
+      if(e.c+'|'+e.b+'|'+e.p!==was)upd++;
+    }else{
+      const s={id:newId(),n:x.n,c:x.c,b:x.b,p:x.p,o:++o};
+      next.push(s);idx.set(x.n.toLowerCase(),s);add++;
+    }
+  }
+  if(!add&&!upd){toast('Everyone in that file is already on the list');return}
+  students=next.sort(byOrder);save();render();
+  const msg=[add&&`${add} student${add>1?'s':''} added`,upd&&`${upd} updated`].filter(Boolean).join(', ');
+  toast(msg,()=>{students=prev;save();render()});
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({v:1,students,days}))}
+  catch{note('Could not save. The browser may be blocking storage or be out of space.')}
+}
+function download(name,text,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+function toast(msg,undo){
+  const T=$('#toast');
+  T.innerHTML=`<span>${esc(msg)}</span>${undo?'<button id="undo">Undo</button>':''}`;
+  T.hidden=false;
+  if(undo)$('#undo').onclick=()=>{T.hidden=true;undo()};
+  clearTimeout(tt);tt=setTimeout(()=>{T.hidden=true},undo?7000:3000);
+}
+
+// ---- rendering ----
+function row(s){
+  const p=isP(s.id),tel=s.p.replace(/[^\d+]/g,'');
+  const phone=s.p?`<a class="ph" href="tel:${esc(tel)}">${esc(s.p)}</a>`:`<button class="addph" data-ed="${esc(s.id)}" data-fp="1">Add number</button>`;
+  return `<div class="row${p?' on':''}"><label class="hit"><input type="checkbox" id="ck-${esc(s.id)}" data-id="${esc(s.id)}"${p?' checked':''}><span class="box"></span><span class="nm">${esc(s.n)}</span></label><div class="meta"><span>${s.b?'Blk '+esc(s.b):'No block'}</span>${phone}</div><button class="ed" data-ed="${esc(s.id)}" aria-label="Edit ${esc(s.n)}">${pen}</button></div>`;
+}
+
+function renderList(){
+  const L=$('#list'),fid=document.activeElement?.id;
+  if(!students.length){L.innerHTML='<div class="empty"><p>No students yet. Import your bus list from a spreadsheet saved as CSV. It needs a column headed <b>Name</b>. Columns headed <b>CS</b> or <b>Class</b>, <b>Blk</b> and <b>Contact</b> are picked up too.</p><div class="ea"><button class="pri" data-csv>Import CSV</button><button data-add>Add a student</button></div></div>';return}
+  const q=st.q.trim().toLowerCase(),g=new Map(),all=new Map();
+  for(const s of students){
+    if(!all.has(s.c))all.set(s.c,[]);all.get(s.c).push(s);
+    if(q&&!s.n.toLowerCase().includes(q))continue;
+    const p=isP(s.id);
+    if((st.filter==='not'&&p)||(st.filter==='yes'&&!p))continue;
+    if(!g.has(s.c))g.set(s.c,[]);g.get(s.c).push(s);
+  }
+  if(!g.size){
+    L.innerHTML=`<div class="empty"><p>${st.filter==='not'&&!q?'Everyone is marked present.':st.filter==='yes'&&!q?'No one is marked present yet.':'No one matches that search.'}</p></div>`;
+    return;
+  }
+  L.innerHTML=[...g].map(([b,rows])=>{
+    const a=all.get(b),n=a.filter(s=>isP(s.id)).length;
+    return `<section class="grp"><h2><span>${grpName(b)}</span><small>${n} / ${a.length}</small></h2>${rows.map(row).join('')}</section>`;
+  }).join('');
+  if(fid){const el=document.getElementById(fid);if(el&&L.contains(el))el.focus({preventScroll:true})}
+}
+
+const monthDays=()=>Object.keys(days).filter(d=>d.startsWith(st.month+'-')&&Object.values(days[d]).some(v=>v===true)).sort();
+
+function renderMonth(){
+  $('#mlabel').textContent=fmtMon(st.month);
+  const dts=monthDays(),M=$('#mt');
+  if(!students.length||!dts.length){
+    M.innerHTML=`<div class="empty"><p>No attendance taken in ${esc(fmtMon(st.month))} yet.</p></div>`;
+    $('#csv').hidden=true;$('#msum').textContent='';return;
+  }
+  $('#csv').hidden=false;
+  $('#msum').textContent=`${dts.length} day${dts.length>1?'s':''} recorded. Tap a date to open it.`;
+  const head=`<tr><th scope="col">Student</th>${dts.map(d=>{const x=parse(d);return `<th scope="col"><button class="dh" data-go="${d}" aria-label="Open ${esc(fmtDay(d))}">${x.getDate()}<small>${x.toLocaleDateString('en-GB',{weekday:'short'})}</small></button></th>`}).join('')}<th scope="col">Days</th></tr>`;
+  let lastB=null;
+  const body=students.map(s=>{
+    let g='';
+    if(s.c!==lastB){lastB=s.c;g=`<tr class="gr"><th colspan="${dts.length+2}" scope="colgroup">${grpName(s.c)}</th></tr>`}
+    const n=dts.filter(d=>isP(s.id,d)).length;
+    return g+`<tr><th scope="row">${esc(s.n)}<small>${s.b?'Blk '+esc(s.b):''}</small></th>${dts.map(d=>isP(s.id,d)?'<td><span class="pp" title="Present"></span></td>':'<td><span class="aa" title="Not present">–</span></td>').join('')}<td class="tt">${n}</td></tr>`;
+  }).join('');
+  const foot=`<tr><th scope="row">Present</th>${dts.map(d=>`<td class="tt">${students.filter(s=>isP(s.id,d)).length}</td>`).join('')}<td></td></tr>`;
+  M.innerHTML=`<div class="scroll"><table class="mt"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+}
+
+function render(){
+  const tot=students.length,pr=students.filter(s=>isP(s.id)).length;
+  $('#pc').textContent=pr;$('#tot').textContent=tot;
+  const m=$('#miss');
+  m.textContent=tot?(tot-pr?`${tot-pr} not yet`:'Everyone on board'):'';
+  m.classList.toggle('ok',tot>0&&pr===tot);
+  $('#bar').style.width=tot?(pr/tot*100)+'%':'0';
+  $('#c-all').textContent=tot;$('#c-not').textContent=tot-pr;$('#c-yes').textContent=pr;
+  $('#dlabel').textContent=fmtDay(st.date);$('#date').value=st.date;$('#tod').hidden=st.date===today();
+  for(const b of document.querySelectorAll('.chips button'))b.setAttribute('aria-pressed',b.dataset.f===st.filter);
+  $('.bulk').hidden=!tot;
+  $('#blks').innerHTML=[...new Set(students.map(s=>s.b).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('');
+  renderList();
+  if(st.view==='month')renderMonth();
+}
+
+function setView(v){
+  st.view=v;
+  $('#t-day').setAttribute('aria-pressed',v==='day');$('#t-month').setAttribute('aria-pressed',v==='month');
+  $('#day').hidden=v!=='day';$('#dayrow').hidden=v!=='day';$('#prog').hidden=v!=='day';
+  $('#month').hidden=v!=='month';$('#monrow').hidden=v!=='month';
+  render();
+}
+
+// ---- actions ----
+function setP(dt,id,v){
+  const d=days[dt]||(days[dt]={});
+  if(v)d[id]=true;else delete d[id];
+  if(!Object.keys(d).length)delete days[dt];
+  save();render();
+}
+
+function bulk(v){
+  if(!students.length)return;
+  const dt=st.date,prev=days[dt]?{...days[dt]}:null;
+  if(v)days[dt]=Object.fromEntries(students.map(s=>[s.id,true]));else delete days[dt];
+  save();render();
+  toast(v?'Everyone marked present':'All ticks cleared',()=>{if(prev)days[dt]=prev;else delete days[dt];save();render()});
+}
+
+function openEd(id,phone){
+  editing=id;delArm=false;
+  const s=students.find(x=>x.id===id);
+  $('#ftitle').textContent=s?'Edit student':'Add student';
+  $('#f-n').value=s?.n||'';$('#f-c').value=s?.c||'';$('#f-b').value=s?.b||'';$('#f-p').value=s?.p||'';
+  $('#f-del').hidden=!s;$('#f-del').textContent='Remove';
+  $('#ov').hidden=false;
+  (phone?$('#f-p'):$('#f-n')).focus();
+}
+function closeEd(){$('#ov').hidden=true;editing=null;if(back?.isConnected)back.focus({preventScroll:true});back=null}
+
+$('#t-day').onclick=()=>setView('day');
+$('#t-month').onclick=()=>{st.month=st.date.slice(0,7);setView('month')};
+$('#prev').onclick=()=>{st.date=shift(st.date,-1);render()};
+$('#next').onclick=()=>{st.date=shift(st.date,1);render()};
+$('#tod').onclick=()=>{st.date=today();render()};
+$('#date').addEventListener('click',e=>{try{e.target.showPicker()}catch{}});
+$('#date').addEventListener('change',e=>{if(e.target.value){st.date=e.target.value;render()}});
+$('#mprev').onclick=()=>{st.month=shiftM(st.month,-1);renderMonth()};
+$('#mnext').onclick=()=>{st.month=shiftM(st.month,1);renderMonth()};
+$('#q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
+for(const b of document.querySelectorAll('.chips button'))b.onclick=()=>{st.filter=b.dataset.f;render()};
+$('#list').addEventListener('change',e=>{const id=e.target.dataset?.id;if(id)setP(st.date,id,e.target.checked)});
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ed]');if(b){back=b;openEd(b.dataset.ed,!!b.dataset.fp);return}
+  if(e.target.closest('[data-csv]'))$('#csvin').click();
+  else if(e.target.closest('[data-add]')){back=null;openEd(null,false)}
+});
+$('#csvbtn').onclick=()=>$('#csvin').click();
+$('#csvin').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];e.target.value='';
+  if(!file)return;
+  try{importRoster(rosterFrom(parseCSV(await file.text())))}catch{toast('That file could not be read as CSV')}
+});
+$('#all-in').onclick=()=>bulk(true);
+$('#clear').onclick=()=>bulk(false);
+$('#add').onclick=e=>{back=e.currentTarget;openEd(null,false)};
+$('#mt').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){st.date=b.dataset.go;setView('day');scrollTo(0,0)}});
+
+$('#csv').onclick=()=>{
+  const dts=monthDays();
+  const q=v=>{v=String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['Name','Class','Blk','Contact',...dts.map(d=>{const x=parse(d);return `${x.getDate()}/${x.getMonth()+1}`}),'Days present'],
+    ...students.map(s=>[s.n,s.c,s.b,s.p,...dts.map(d=>isP(s.id,d)?'P':'A'),dts.filter(d=>isP(s.id,d)).length])];
+  download(`bus9-attendance-${st.month}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+};
+
+$('#exp').onclick=()=>{download(`bus9-attendance-backup-${today()}.json`,JSON.stringify({v:1,students,days},null,1),'application/json');toast('Backup downloaded')};
+$('#imp').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];e.target.value='';
+  if(!file)return;
+  try{
+    const d=clean(JSON.parse(await file.text()));
+    if(!d.students.length)throw 0;
+    const prev={students,days};
+    students=d.students;days=d.days;save();render();
+    toast(`Restored ${d.students.length} students`,()=>{students=prev.students;days=prev.days;save();render()});
+  }catch{toast('That file is not a Bus 9 backup')}
+});
+
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('#f-n').value.trim();
+  if(!n){$('#f-n').focus();return}
+  const old=students.find(x=>x.id===editing);
+  const doc={id:old?.id||newId(),n,c:$('#f-c').value.trim(),b:$('#f-b').value.trim().toUpperCase(),p:$('#f-p').value.trim(),o:old?old.o:Math.max(0,...students.map(x=>x.o))+1};
+  students=[...students.filter(x=>x.id!==doc.id),doc].sort(byOrder);
+  closeEd();save();render();
+  toast(old?'Saved':'Student added');
+});
+$('#f-x').onclick=closeEd;
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeEd()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeEd()});
+$('#f-del').onclick=()=>{
+  if(!delArm){delArm=true;$('#f-del').textContent='Tap again to remove';return}
+  const s=students.find(x=>x.id===editing);
+  closeEd();
+  if(!s)return;
+  students=students.filter(x=>x.id!==s.id);save();render();
+  toast(`${s.n} removed`,()=>{students=[...students,s].sort(byOrder);save();render()});
+};
+
+// Keep two open tabs in step.
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const d=clean(JSON.parse(e.newValue));students=d.students;days=d.days;render()}catch{}}});
+
+load();
+setView('day');
+}
+</script>
+</body>
+</html>
