@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bus 9 attendance</title>
+<title>Bus attendance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -135,7 +135,7 @@ main{padding-bottom:40px}
 <header>
   <div class="wrap">
     <div class="bar">
-      <h1>Bus 9 attendance</h1>
+      <h1>Bus attendance</h1>
       <nav class="tabs" aria-label="View"><button id="t-day" aria-pressed="true">Day</button><button id="t-month" aria-pressed="false">Month</button></nav>
     </div>
     <div class="dayrow" id="dayrow">
@@ -210,6 +210,7 @@ main{padding-bottom:40px}
 
 <script>
 {
+// Storage key kept from the first version so data already saved on phones still loads.
 const KEY='bus9-attendance';
 
 const $=s=>document.querySelector(s);
@@ -467,10 +468,10 @@ $('#csv').onclick=()=>{
   const q=v=>{v=String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[['Name','Class','Blk','Contact',...dts.map(d=>{const x=parse(d);return `${x.getDate()}/${x.getMonth()+1}`}),'Days present'],
     ...students.map(s=>[s.n,s.c,s.b,s.p,...dts.map(d=>isP(s.id,d)?'P':'A'),dts.filter(d=>isP(s.id,d)).length])];
-  download(`bus9-attendance-${st.month}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+  download(`bus-attendance-${st.month}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
 };
 
-$('#exp').onclick=()=>{download(`bus9-attendance-backup-${today()}.json`,JSON.stringify({v:1,students,days},null,1),'application/json');toast('Backup downloaded')};
+$('#exp').onclick=()=>{download(`bus-attendance-backup-${today()}.json`,JSON.stringify({v:1,students,days},null,1),'application/json');toast('Backup downloaded')};
 $('#imp').addEventListener('change',async e=>{
   const file=e.target.files?.[0];e.target.value='';
   if(!file)return;
@@ -480,7 +481,7 @@ $('#imp').addEventListener('change',async e=>{
     const prev={students,days};
     students=d.students;days=d.days;save();render();
     toast(`Restored ${d.students.length} students`,()=>{students=prev.students;days=prev.days;save();render()});
-  }catch{toast('That file is not a Bus 9 backup')}
+  }catch{toast('That file is not a bus attendance backup')}
 });
 
 $('#f').addEventListener('submit',e=>{
