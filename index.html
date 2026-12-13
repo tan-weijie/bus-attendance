@@ -26,26 +26,29 @@ h1{font:700 clamp(32px,6vw,46px)/1.05 "Barlow Condensed",Barlow,sans-serif;margi
 .tabs{display:flex;border:2px solid #151515;border-radius:999px;overflow:hidden}
 .tabs button{border:0;background:none;padding:0 18px;min-height:40px;font-weight:600;color:#151515}
 .tabs button[aria-pressed=true]{background:#151515;color:#ffc21a}
-.row2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:10px 0 12px}
+.row2{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:10px 0 14px}
 .dnav{display:flex;align-items:center;gap:6px}
-.dnav[hidden],.tally[hidden]{display:none}
-#trip button{min-height:44px;min-width:84px}
+.dnav[hidden]{display:none}
 .nb{width:44px;height:44px;border:2px solid #151515;border-radius:50%;background:none;color:#151515;font:700 24px/1 Barlow,sans-serif;display:grid;place-items:center;padding:0 0 3px}
 .dpick{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;font-size:19px;white-space:nowrap}
 .dpick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .dpick:focus-within{outline:3px solid #151515;outline-offset:1px;border-radius:6px}
 .tod{border:0;background:#151515;color:#ffc21a;border-radius:999px;min-height:36px;padding:0 14px;font-weight:600}
-.tally{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding-bottom:12px}
-.tally b{font:700 44px/1 "Barlow Condensed",sans-serif}
-.tally>span{font-weight:600}
-.tally em{font-style:normal;font-weight:700;margin-left:8px;display:inline-flex;align-items:center;gap:6px}
-.tally em::before{content:"";width:10px;height:10px;border-radius:50%;background:#b51c14}
-.tally em.ok::before{background:#151515}
-.tally em:empty{display:none}
-.prog{height:6px;background:rgba(0,0,0,.13)}
-.prog[hidden]{display:none}
-.prog i{display:block;height:100%;width:0;background:#151515;transition:width .25s}
-@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+/* Trip tabs sit on the header's bottom edge; the selected one joins the page below it. */
+.trips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.trips button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:62px;padding:10px 14px 16px;border:0;border-radius:14px 14px 0 0;background:rgba(0,0,0,.09);color:#151515;text-align:left}
+.trips button:hover{background:rgba(0,0,0,.15)}
+.trips button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.trips button:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
+.tl{display:grid;gap:2px}
+.tl b{font:700 26px/1 "Barlow Condensed",sans-serif}
+.tl small{font-size:13px;font-weight:600;opacity:.7}
+.tc{font:700 26px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.tc small{font-size:17px;opacity:.6}
+.trips i{position:absolute;left:14px;right:14px;bottom:7px;height:4px;border-radius:2px;background:color-mix(in srgb,currentColor 16%,transparent)}
+.trips i b{display:block;height:100%;width:0;border-radius:2px;background:currentColor;transition:width .25s}
+.trips.mon .tc,.trips.mon i{display:none}
+@media (prefers-reduced-motion:reduce){.trips i b{transition:none}}
 
 main{padding-bottom:40px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;padding:16px 0 6px}
@@ -56,6 +59,7 @@ main{padding-bottom:40px}
 .chips button span{color:var(--mute);font-weight:500;margin-left:2px}
 .chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .chips button[aria-pressed=true] span{color:inherit;opacity:.75}
+.chips span.warn{color:var(--red);font-weight:700;opacity:1}
 .note{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:500}
 
 .grp h2{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ink);font:700 24px/1.1 "Barlow Condensed",sans-serif}
@@ -110,8 +114,16 @@ main{padding-bottom:40px}
 .sheet{width:min(460px,100%);background:var(--card);color:var(--ink);border-radius:16px;padding:20px;display:grid;gap:12px;max-height:calc(100% - 16px);overflow:auto}
 .sheet h2{margin:0;font:700 30px/1.05 "Barlow Condensed",sans-serif}
 .sheet label{display:grid;gap:4px;font-weight:600;font-size:15px}
-.sheet input,.sheet select{min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
-.sheet input:focus,.sheet select:focus{border-color:var(--ink);outline:none}
+.sheet input{min-height:46px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+/* Trip radios: three equal buttons; the real radio is hidden and the span shows its state. */
+.seg{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg legend{padding:0;margin-bottom:4px;font-weight:600;font-size:15px}
+.sheet .seg label{display:block;position:relative;cursor:pointer}
+.sheet .seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0;border:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 6px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;font-size:16px;text-align:center}
+.seg input:checked+span{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.seg input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.sheet input:focus{border-color:var(--ink);outline:none}
 .sheet input[aria-invalid=true]{border-color:var(--red)}
 .ferr{margin:-6px 0 0;color:var(--red);font-size:14px;font-weight:600}
 .ferr[hidden]{display:none}
@@ -153,11 +165,12 @@ main{padding-bottom:40px}
         <b id="mlabel">Month</b>
         <button class="nb" id="mnext" aria-label="Next month">›</button>
       </div>
-      <nav class="tabs" id="trip" aria-label="Trip"><button data-t="go" aria-pressed="true">Going</button><button data-t="ret" aria-pressed="false">Return</button></nav>
     </div>
-    <div class="tally" id="tally" aria-live="polite"><b id="pc">0</b><span>/ <span id="tot">0</span> present</span><em id="miss"></em></div>
+    <nav class="trips" id="trip" aria-label="Trip">
+      <button data-t="go" aria-pressed="true"><span class="tl"><b>Going</b><small>Pick-up</small></span><span class="tc" id="tc-go"></span><i><b id="tp-go"></b></i></button>
+      <button data-t="ret" aria-pressed="false"><span class="tl"><b>Return</b><small>Drop-off</small></span><span class="tc" id="tc-ret"></span><i><b id="tp-ret"></b></i></button>
+    </nav>
   </div>
-  <div class="prog" id="prog"><i id="bar"></i></div>
 </header>
 
 <main class="wrap">
@@ -205,7 +218,11 @@ main{padding-bottom:40px}
     </div>
     <label>Contact number<input id="f-p" type="tel" inputmode="numeric" autocomplete="off" placeholder="8 digits" aria-describedby="f-perr"></label>
     <p class="ferr" id="f-perr" hidden>Enter an 8-digit number, or leave it blank.</p>
-    <label>Trip<select id="f-t"><option value="both">Both ways</option><option value="go">Going only</option><option value="ret">Return only</option></select></label>
+    <fieldset class="seg"><legend>Trip</legend>
+      <label><input type="radio" name="trip" id="f-t-both" value="both"><span>Both</span></label>
+      <label><input type="radio" name="trip" id="f-t-go" value="go"><span>Pick up</span></label>
+      <label><input type="radio" name="trip" id="f-t-ret" value="ret"><span>Drop off</span></label>
+    </fieldset>
     <div class="acts"><button type="button" class="del" id="f-del">Remove</button><span></span><button type="button" id="f-x">Cancel</button><button type="submit" class="pri">Save</button></div>
   </form>
 </div>
@@ -403,13 +420,17 @@ function renderMonth(){
 
 function render(){
   const list=riders(),tot=list.length,pr=list.filter(s=>isP(s.id)).length;
-  for(const b of document.querySelectorAll('#trip button'))b.setAttribute('aria-pressed',b.dataset.t===st.trip);
-  $('#pc').textContent=pr;$('#tot').textContent=tot;
-  const m=$('#miss');
-  m.textContent=tot?(tot-pr?`${tot-pr} not yet`:'Everyone on board'):'';
-  m.classList.toggle('ok',tot>0&&pr===tot);
-  $('#bar').style.width=tot?(pr/tot*100)+'%':'0';
+  // Each trip tab shows that trip's count for the selected day, so both trips can be seen at once.
+  for(const t of ['go','ret']){
+    const L=students.filter(s=>s.t==='both'||s.t===t),p=L.filter(s=>att[t][st.date]?.[s.id]===true).length;
+    $('#tc-'+t).innerHTML=`${p}<small>/${L.length}</small>`;
+    $('#tp-'+t).style.width=L.length?(p/L.length*100)+'%':'0';
+    const b=$(`#trip [data-t=${t}]`);
+    b.setAttribute('aria-pressed',t===st.trip);
+    b.setAttribute('aria-label',`${t==='go'?'Going, pick-up':'Return, drop-off'}: ${p} of ${L.length} present`);
+  }
   $('#c-all').textContent=tot;$('#c-not').textContent=tot-pr;$('#c-yes').textContent=pr;
+  $('#c-not').classList.toggle('warn',tot-pr>0);
   $('#dlabel').textContent=fmtDay(st.date);$('#date').value=st.date;$('#tod').hidden=st.date===today();
   for(const b of document.querySelectorAll('.chips button'))b.setAttribute('aria-pressed',b.dataset.f===st.filter);
   $('.bulk').hidden=!tot;
@@ -420,7 +441,7 @@ function render(){
 function setView(v){
   st.view=v;
   $('#t-day').setAttribute('aria-pressed',v==='day');$('#t-month').setAttribute('aria-pressed',v==='month');
-  $('#day').hidden=v!=='day';$('#dayrow').hidden=v!=='day';$('#prog').hidden=v!=='day';$('#tally').hidden=v!=='day';
+  $('#day').hidden=v!=='day';$('#dayrow').hidden=v!=='day';$('#trip').classList.toggle('mon',v==='month');
   $('#month').hidden=v!=='month';$('#monrow').hidden=v!=='month';
   render();
 }
@@ -447,7 +468,8 @@ function openEd(id,phone){
   editing=id;delArm=false;
   const s=students.find(x=>x.id===id);
   $('#ftitle').textContent=s?'Edit student':'Add student';
-  $('#f-n').value=s?.n||'';$('#f-c').value=s?.c||'';$('#f-b').value=s?.b||'';$('#f-p').value=phone8(s?.p);$('#f-t').value=s?.t||'both';
+  $('#f-n').value=s?.n||'';$('#f-c').value=s?.c||'';$('#f-b').value=s?.b||'';$('#f-p').value=phone8(s?.p);
+  $('#f-t-'+(s?.t||'both')).checked=true;
   $('#f-perr').hidden=true;$('#f-p').removeAttribute('aria-invalid');
   $('#f-del').hidden=!s;$('#f-del').textContent='Remove';
   $('#ov').hidden=false;
@@ -512,10 +534,10 @@ $('#f').addEventListener('submit',e=>{
   const p=$('#f-p').value;
   if(p&&!/^\d{8}$/.test(p)){$('#f-perr').hidden=false;$('#f-p').setAttribute('aria-invalid','true');$('#f-p').focus();return}
   const old=students.find(x=>x.id===editing);
-  const doc={id:old?.id||newId(),n,c:$('#f-c').value.trim(),b:$('#f-b').value.trim().toUpperCase(),p,o:old?old.o:Math.max(0,...students.map(x=>x.o))+1,t:$('#f-t').value};
+  const doc={id:old?.id||newId(),n,c:$('#f-c').value.trim(),b:$('#f-b').value.trim().toUpperCase(),p,o:old?old.o:Math.max(0,...students.map(x=>x.o))+1,t:$('[name=trip]:checked')?.value||'both'};
   students=[...students.filter(x=>x.id!==doc.id),doc].sort(byOrder);
   closeEd();save();render();
-  toast(onTrip(doc)?(old?'Saved':'Student added'):`Saved. ${n} only takes the ${TRIP[doc.t]} trip, so they're in the ${doc.t==='go'?'Going':'Return'} view.`);
+  toast(onTrip(doc)?(old?'Saved':'Student added'):`Saved. ${n} is ${doc.t==='go'?'pick-up':'drop-off'} only, so they're in the ${doc.t==='go'?'Going':'Return'} view.`);
 });
 $('#f-p').addEventListener('input',e=>{
   const el=e.target,d=phone8(el.value);

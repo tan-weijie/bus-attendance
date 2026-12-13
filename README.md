@@ -24,7 +24,7 @@ Click **Import CSV** and choose a spreadsheet saved as CSV (in Google Sheets: Fi
 
 ## Using it
 
-- **Going / Return**: the going (pick-up) and return (drop-off) trips are tracked separately. Each lists only the students who take that trip and has its own ticks. The app opens on Going before noon and on Return after. Set a student's trip in their edit form: Both ways, Going only or Return only.
+- **Going / Return**: the going (pick-up) and return (drop-off) trips are tracked separately. Each lists only the students who take that trip and has its own ticks. The app opens on Going before noon and on Return after. Set a student's trip in their edit form: Both, Pick up (going only) or Drop off (return only).
 - **Day**: tick students present. Use ‹ › to change the date, and the **Not yet** filter to see who's missing. Students are grouped by primary level, taken from the first number in their class: "2-C" and "6C" go under Primary 2 and Primary 6. If a student's class is known, such as "Class 2-C", it shows on their row.
 - **Month**: a grid of every day with attendance taken on the selected trip, with totals. **Download CSV** exports it for a spreadsheet, one file per trip.
 - Tap the pencil icon on a student to edit their details or remove them, or use **Add student**.
