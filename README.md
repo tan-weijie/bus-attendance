@@ -10,7 +10,8 @@ Student names, contact numbers and attendance are saved in the browser you use (
 
 - Each phone or browser keeps its own list. Import the CSV once on each device.
 - Clearing browser data erases the list. Use **Download backup** now and then, and **Restore backup** to bring it back.
-- On iPhone, use Safari's **Add to Home Screen**. Safari can clear saved data for sites you haven't opened in about a week, but Home Screen apps are exempt.
+- On iPhone, use Safari's **Add to Home Screen** (Share button → Add to Home Screen). Safari can clear saved data for sites you haven't opened in about a week, but Home Screen apps are exempt. The app gets a yellow bus icon labelled "Bus" and opens full screen.
+- A Home Screen app usually keeps its own data, separate from Safari's, so it may start empty. In Safari, tap **Download backup**, then in the Home Screen app tap **Restore backup** and choose that file. If you haven't taken attendance yet, you can just **Import CSV** in the Home Screen app. After that, always open it from the icon.
 
 ## Importing students
 

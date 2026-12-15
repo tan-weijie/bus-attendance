@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed yellow: the phone rounds the corners itself. The bus stays inside the
+       centre circle that Android keeps when it crops a "maskable" icon. -->
+  <rect width="512" height="512" fill="#ffc21a"/>
+  <g fill="#151515">
+    <rect x="148" y="372" width="56" height="52" rx="14"/>
+    <rect x="308" y="372" width="56" height="52" rx="14"/>
+    <rect x="128" y="88" width="256" height="300" rx="44"/>
+    <rect x="102" y="150" width="20" height="64" rx="10"/>
+    <rect x="390" y="150" width="20" height="64" rx="10"/>
+  </g>
+  <g fill="#ffc21a">
+    <rect x="216" y="108" width="80" height="16" rx="8"/>
+    <rect x="156" y="140" width="200" height="132" rx="18"/>
+    <circle cx="186" cy="326" r="20"/>
+    <circle cx="326" cy="326" r="20"/>
+    <rect x="232" y="318" width="48" height="16" rx="8"/>
+  </g>
+  <path d="M206 207l34 32 66-68" fill="none" stroke="#151515" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
