@@ -178,7 +178,7 @@ main{padding-bottom:40px}
 
   <section id="day">
     <div class="tools">
-      <input id="q" type="search" placeholder="Search a name" autocomplete="off" aria-label="Search a name">
+      <input id="q" type="search" placeholder="Search a name or number" autocomplete="off" aria-label="Search a name or contact number">
       <div class="chips" role="group" aria-label="Show">
         <button data-f="all" aria-pressed="true">All <span id="c-all"></span></button>
         <button data-f="not" aria-pressed="false">Not yet <span id="c-not"></span></button>
@@ -376,10 +376,14 @@ function renderList(){
   const list=riders();
   if(!list.length){L.innerHTML=`<div class="empty"><p>No students take the ${TRIP[st.trip]} trip.</p></div>`;return}
   const q=st.q.trim().toLowerCase(),g=new Map(),all=new Map();
+  // A search made only of digits, spaces, +, - or brackets also matches contact numbers, ignoring
+  // spaces and a +65 prefix, so "9123 4567", "+65 91234567" and the last few digits all find the student.
+  const qd=/^[\d\s()+-]+$/.test(q)?q.replace(/\D/g,'').replace(/^65(?=\d{8}$)/,''):'';
+  const hit=s=>s.n.toLowerCase().includes(q)||(qd!==''&&s.p.replace(/\D/g,'').includes(qd));
   for(const s of list){
     const k=lvl(s.c);
     if(!all.has(k))all.set(k,[]);all.get(k).push(s);
-    if(q&&!s.n.toLowerCase().includes(q))continue;
+    if(q&&!hit(s))continue;
     const p=isP(s.id);
     if((st.filter==='not'&&p)||(st.filter==='yes'&&!p))continue;
     if(!g.has(k))g.set(k,[]);g.get(k).push(s);
