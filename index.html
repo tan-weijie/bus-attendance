@@ -60,6 +60,8 @@ main{padding-bottom:40px}
 .chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .chips button[aria-pressed=true] span{color:inherit;opacity:.75}
 .chips span.warn{color:var(--red);font-weight:700;opacity:1}
+/* On a phone the four filters share one line. */
+@media (max-width:440px){.chips{flex:1 1 100%;flex-wrap:nowrap}.chips button{flex:1 1 auto;padding:0 8px;font-size:15px}}
 .note{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--soft);font-weight:500}
 
 .grp h2{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ink);font:700 24px/1.1 "Barlow Condensed",sans-serif}
@@ -79,6 +81,13 @@ main{padding-bottom:40px}
 .addph{border:0;background:none;padding:10px 6px;margin:-10px -6px;color:var(--mute);text-decoration:underline dashed;text-underline-offset:3px}
 .ed{grid-column:3;grid-row:1/3;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mute);display:grid;place-items:center}
 .ed:hover{background:var(--line);color:var(--ink)}
+/* Absent: a red cross in the box, a faint red row and a greyed name. The cross is drawn with two diagonal stripes. */
+.xx,.row.ab .box::after{background:linear-gradient(45deg,transparent 42%,currentColor 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,currentColor 42% 58%,transparent 58%)}
+.row.ab{background:color-mix(in srgb,var(--red) 8%,transparent)}
+.row.ab .box::before{border-color:var(--red)}
+.row.ab .box::after{content:"";position:absolute;left:50%;top:50%;width:17px;height:17px;transform:translate(-50%,-50%);color:var(--red)}
+.row.ab .nm{color:var(--mute)}
+.abt{color:var(--red);font-weight:700;font-size:15px;margin-left:4px}
 .empty{padding:40px 0;text-align:center;color:var(--mute);font-size:17px}
 .bulk{display:flex;flex-wrap:wrap;gap:10px;padding:24px 0}
 .bulk button,.mbar button,.bk button,.bk label{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:none;font-weight:600;display:inline-flex;align-items:center;cursor:pointer}
@@ -104,9 +113,11 @@ main{padding-bottom:40px}
 .dh small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
 .dh:hover{background:var(--soft)}
 .pp{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--tb);vertical-align:middle}
+.xx{display:inline-block;width:16px;height:16px;vertical-align:middle;color:var(--red)}
 .aa{color:var(--mute)}
 .tt{font-weight:700}
 .mt tfoot th,.mt tfoot td{border-top:3px solid var(--ink);border-bottom:0}
+.mt tfoot tr+tr th,.mt tfoot tr+tr td{border-top:1px solid var(--line)}
 
 .ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px}
 @media (min-width:600px){.ov{place-items:center}}
@@ -133,6 +144,11 @@ main{padding-bottom:40px}
 .acts .pri{background:var(--ink);color:var(--card)}
 .acts .del{border-color:var(--red);color:var(--red);margin-right:auto}
 .acts .del[hidden]+span{margin-right:auto}
+/* The ⋯ action sheet: one large button per action. */
+.msub{margin:-6px 0 4px;color:var(--mute)}
+.mact{min-height:52px;border-radius:12px;border:2px solid var(--ink);background:none;font-weight:600;font-size:17px}
+.mact.neg{border-color:var(--red);color:var(--red)}
+.mact.x{border-color:transparent}
 
 #toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:#151515;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);font-weight:500}
 #toast[hidden]{display:none}
@@ -167,8 +183,8 @@ main{padding-bottom:40px}
       </div>
     </div>
     <nav class="trips" id="trip" aria-label="Trip">
-      <button data-t="go" aria-pressed="true"><span class="tl"><b>Going</b><small>Pick-up</small></span><span class="tc" id="tc-go"></span><i><b id="tp-go"></b></i></button>
-      <button data-t="ret" aria-pressed="false"><span class="tl"><b>Return</b><small>Drop-off</small></span><span class="tc" id="tc-ret"></span><i><b id="tp-ret"></b></i></button>
+      <button data-t="go" aria-pressed="true"><span class="tl"><b>Going</b><small id="ts-go">Pick-up</small></span><span class="tc" id="tc-go"></span><i><b id="tp-go"></b></i></button>
+      <button data-t="ret" aria-pressed="false"><span class="tl"><b>Return</b><small id="ts-ret">Drop-off</small></span><span class="tc" id="tc-ret"></span><i><b id="tp-ret"></b></i></button>
     </nav>
   </div>
 </header>
@@ -183,6 +199,7 @@ main{padding-bottom:40px}
         <button data-f="all" aria-pressed="true">All <span id="c-all"></span></button>
         <button data-f="not" aria-pressed="false">Not yet <span id="c-not"></span></button>
         <button data-f="yes" aria-pressed="false">Present <span id="c-yes"></span></button>
+        <button data-f="abs" aria-pressed="false">Absent <span id="c-ab"></span></button>
       </div>
     </div>
     <div id="list"></div>
@@ -226,6 +243,15 @@ main{padding-bottom:40px}
     <div class="acts"><button type="button" class="del" id="f-del">Remove</button><span></span><button type="button" id="f-x">Cancel</button><button type="submit" class="pri">Save</button></div>
   </form>
 </div>
+<div class="ov" id="mo" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-n" aria-describedby="m-sub">
+    <h2 id="m-n"></h2>
+    <p class="msub" id="m-sub"></p>
+    <button class="mact" id="m-ab"></button>
+    <button class="mact" id="m-ed">Edit details</button>
+    <button class="mact x" id="m-x">Cancel</button>
+  </div>
+</div>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -245,11 +271,13 @@ const fmtDay=s=>parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeri
 const fmtMon=s=>parse(s+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
 const shift=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const shiftM=(s,n)=>{const d=parse(s+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)};
-const pen='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+const dots='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 
-// Attendance is kept per trip: att.go (going, pick-up) and att.ret (return, drop-off), each {date:{studentId:true}}.
+// Attendance is kept per trip: att.go (going, pick-up) and att.ret (return, drop-off), each {date:{studentId:mark}}.
+// A mark is true for present or 'a' for absent; a student with no mark is not yet marked. The two trips are
+// separate, so a student absent for Going can still ride Return (for example after a class at school).
 // `days` always points at the selected trip's record. Students have t: 'both', 'go' or 'ret'.
-let students=[],att={go:{},ret:{}},days=att.go,editing=null,delArm=false,back=null,tt=0;
+let students=[],att={go:{},ret:{}},days=att.go,editing=null,delArm=false,back=null,tt=0,menuId=null;
 // Open on the going trip before noon and the return trip after.
 const st={date:today(),view:'day',filter:'all',q:'',month:today().slice(0,7),trip:new Date().getHours()<12?'go':'ret'};
 const TRIP={go:'going',ret:'return'};
@@ -260,6 +288,15 @@ function setData(d){students=d.students;att=d.att;days=att[st.trip]}
 const tripOf=v=>{v=String(v||'').trim().toLowerCase();if(!v||v.includes('both'))return 'both';if(/^(go|pick|am\b|morning|to school)/.test(v))return 'go';if(/^(ret|drop|pm\b|afternoon|home)/.test(v))return 'ret';return 'both'};
 
 const isP=(id,dt=st.date)=>days[dt]?.[id]===true;
+const isA=(id,dt=st.date)=>days[dt]?.[id]==='a';
+// Sets one student's mark (true, 'a', or nothing to clear it) in a trip's record, dropping empty days.
+function put(D,dt,id,v){const d=D[dt]||(D[dt]={});if(v)d[id]=v;else delete d[id];if(!Object.keys(d).length)delete D[dt]}
+// Counts for one trip on one day. Absent students are not expected, so they leave the total.
+function tally(t,dt=st.date){
+  const D=att[t][dt]||{};let n=0,p=0,a=0;
+  for(const s of students)if(s.t==='both'||s.t===t){n++;if(D[s.id]===true)p++;else if(D[s.id]==='a')a++}
+  return {n,p,a,due:n-a};
+}
 // Grouped by primary level: the first number in the class, so "2-C" and "6C" are Primary 2 and 6.
 // No level goes last; within a level, students keep their list (import) order.
 const lvl=c=>{const m=String(c).match(/\d+/);return m?+m[0]:0};
@@ -274,7 +311,7 @@ function note(msg){const n=$('#note');n.textContent=msg||'';n.hidden=!msg}
 function clean(d){
   const ss=Array.isArray(d?.students)?d.students:[];
   const s=ss.map((x,i)=>({id:String(x.id||('s'+i)),n:String(x.n??''),c:String(x.c??''),b:String(x.b??''),p:String(x.p??''),o:Number(x.o)||0,t:['go','ret','both'].includes(x.t)?x.t:'both'})).filter(x=>x.n);
-  const days1=o=>{const dd={};if(o&&typeof o==='object')for(const [k,v] of Object.entries(o))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object'){const m={};for(const [id,p] of Object.entries(v))if(p===true)m[id]=true;if(Object.keys(m).length)dd[k]=m}return dd};
+  const days1=o=>{const dd={};if(o&&typeof o==='object')for(const [k,v] of Object.entries(o))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object'){const m={};for(const [id,p] of Object.entries(v))if(p===true||p==='a')m[id]=p;if(Object.keys(m).length)dd[k]=m}return dd};
   // Version 1 data had one attendance record; it becomes the going trip's.
   const a=d?.att?{go:days1(d.att.go),ret:days1(d.att.ret)}:{go:days1(d?.days),ret:{}};
   return {students:s.sort(byOrder),att:a};
@@ -364,10 +401,11 @@ function toast(msg,undo){
 }
 
 // ---- rendering ----
+// An absent student's box is unticked with a red cross; ticking it marks them present.
 function row(s){
-  const p=isP(s.id),tel=s.p.replace(/[^\d+]/g,'');
+  const p=isP(s.id),a=isA(s.id),tel=s.p.replace(/[^\d+]/g,'');
   const phone=s.p?`<a class="ph" href="tel:${esc(tel)}">${esc(s.p)}</a>`:`<button class="addph" data-ed="${esc(s.id)}" data-fp="1">Add number</button>`;
-  return `<div class="row${p?' on':''}"><label class="hit"><input type="checkbox" id="ck-${esc(s.id)}" data-id="${esc(s.id)}"${p?' checked':''}><span class="box"></span><span class="nm">${esc(s.n)}</span></label><div class="meta">${cls(s.c)?`<span>${cls(s.c)}</span>`:''}<span>${s.b?'Blk '+esc(s.b):'No block'}</span>${phone}</div><button class="ed" data-ed="${esc(s.id)}" aria-label="Edit ${esc(s.n)}">${pen}</button></div>`;
+  return `<div class="row${p?' on':a?' ab':''}"><label class="hit"><input type="checkbox" id="ck-${esc(s.id)}" data-id="${esc(s.id)}"${p?' checked':''}><span class="box"></span><span class="nm">${esc(s.n)}${a?' <span class="abt">Absent</span>':''}</span></label><div class="meta">${cls(s.c)?`<span>${cls(s.c)}</span>`:''}<span>${s.b?'Blk '+esc(s.b):'No block'}</span>${phone}</div><button class="ed" data-more="${esc(s.id)}" aria-label="Options for ${esc(s.n)}" aria-haspopup="dialog">${dots}</button></div>`;
 }
 
 function renderList(){
@@ -384,22 +422,26 @@ function renderList(){
     const k=lvl(s.c);
     if(!all.has(k))all.set(k,[]);all.get(k).push(s);
     if(q&&!hit(s))continue;
-    const p=isP(s.id);
-    if((st.filter==='not'&&p)||(st.filter==='yes'&&!p))continue;
+    const p=isP(s.id),a=isA(s.id),f=st.filter;
+    // "Not yet" is everyone still expected: neither present nor absent.
+    if((f==='not'&&(p||a))||(f==='yes'&&!p)||(f==='abs'&&!a))continue;
     if(!g.has(k))g.set(k,[]);g.get(k).push(s);
   }
   if(!g.size){
-    L.innerHTML=`<div class="empty"><p>${st.filter==='not'&&!q?'Everyone is marked present.':st.filter==='yes'&&!q?'No one is marked present yet.':'No one matches that search.'}</p></div>`;
+    const f=st.filter,none=q?'No one matches that search.':f==='not'?(list.some(s=>isA(s.id))?'Everyone is present or marked absent.':'Everyone is marked present.'):f==='yes'?'No one is marked present yet.':f==='abs'?'No one is marked absent.':'No one matches that search.';
+    L.innerHTML=`<div class="empty"><p>${none}</p></div>`;
     return;
   }
+  // Group counts match the trip tabs: present out of those expected, so absent students leave the total.
   L.innerHTML=[...g].map(([b,rows])=>{
-    const a=all.get(b),n=a.filter(s=>isP(s.id)).length;
-    return `<section class="grp"><h2><span>${grpName(b)}</span><small>${n} / ${a.length}</small></h2>${rows.map(row).join('')}</section>`;
+    const a=all.get(b),n=a.filter(s=>isP(s.id)).length,ab=a.filter(s=>isA(s.id)).length;
+    return `<section class="grp"><h2><span>${grpName(b)}</span><small>${n} / ${a.length-ab}${ab?` · ${ab} absent`:''}</small></h2>${rows.map(row).join('')}</section>`;
   }).join('');
   if(fid){const el=document.getElementById(fid);if(el&&L.contains(el))el.focus({preventScroll:true})}
 }
 
-const monthDays=()=>Object.keys(days).filter(d=>d.startsWith(st.month+'-')&&Object.values(days[d]).some(v=>v===true)).sort();
+// Days in the month with a mark (present or absent) for someone who rides this trip.
+const monthDays=()=>{const ids=new Set(riders().map(s=>s.id));return Object.keys(days).filter(d=>d.startsWith(st.month+'-')&&Object.keys(days[d]).some(id=>ids.has(id))).sort()};
 
 function renderMonth(){
   $('#mlabel').textContent=fmtMon(st.month);
@@ -416,25 +458,29 @@ function renderMonth(){
     let g='';
     if(lvl(s.c)!==lastB){lastB=lvl(s.c);g=`<tr class="gr"><th colspan="${dts.length+2}" scope="colgroup"><span>${grpName(lastB)}</span></th></tr>`}
     const n=dts.filter(d=>isP(s.id,d)).length;
-    return g+`<tr><th scope="row">${esc(s.n)}<small>${[cls(s.c),s.b?'Blk '+esc(s.b):''].filter(Boolean).join(' · ')}</small></th>${dts.map(d=>isP(s.id,d)?'<td><span class="pp" title="Present"></span></td>':'<td><span class="aa" title="Not present">–</span></td>').join('')}<td class="tt">${n}</td></tr>`;
+    return g+`<tr><th scope="row">${esc(s.n)}<small>${[cls(s.c),s.b?'Blk '+esc(s.b):''].filter(Boolean).join(' · ')}</small></th>${dts.map(d=>isP(s.id,d)?'<td><span class="pp" role="img" aria-label="Present" title="Present"></span></td>':isA(s.id,d)?'<td><span class="xx" role="img" aria-label="Absent" title="Absent"></span></td>':'<td><span class="aa" title="Not marked">–</span></td>').join('')}<td class="tt">${n}</td></tr>`;
   }).join('');
-  const foot=`<tr><th scope="row">Present</th>${dts.map(d=>`<td class="tt">${list.filter(s=>isP(s.id,d)).length}</td>`).join('')}<td></td></tr>`;
+  // An Absent row is added under Present only when someone was marked absent this month.
+  const ab=dts.map(d=>list.filter(s=>isA(s.id,d)).length);
+  const foot=`<tr><th scope="row">Present</th>${dts.map(d=>`<td class="tt">${list.filter(s=>isP(s.id,d)).length}</td>`).join('')}<td></td></tr>`+(ab.some(Boolean)?`<tr><th scope="row">Absent</th>${ab.map(n=>`<td class="tt">${n||''}</td>`).join('')}<td></td></tr>`:'');
   M.innerHTML=`<div class="scroll"><table class="mt"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
 }
 
 function render(){
-  const list=riders(),tot=list.length,pr=list.filter(s=>isP(s.id)).length;
+  const tot=riders().length,{p:pr,a:ab}=tally(st.trip),left=tot-pr-ab;
   // Each trip tab shows that trip's count for the selected day, so both trips can be seen at once.
+  // The total leaves out absent students, and the sublabel says how many are absent.
   for(const t of ['go','ret']){
-    const L=students.filter(s=>s.t==='both'||s.t===t),p=L.filter(s=>att[t][st.date]?.[s.id]===true).length;
-    $('#tc-'+t).innerHTML=`${p}<small>/${L.length}</small>`;
-    $('#tp-'+t).style.width=L.length?(p/L.length*100)+'%':'0';
+    const {p,a,due}=tally(t),word=t==='go'?'Pick-up':'Drop-off';
+    $('#tc-'+t).innerHTML=`${p}<small>/${due}</small>`;
+    $('#ts-'+t).textContent=a&&st.view==='day'?`${word} · ${a} absent`:word;
+    $('#tp-'+t).style.width=due?(p/due*100)+'%':'0';
     const b=$(`#trip [data-t=${t}]`);
     b.setAttribute('aria-pressed',t===st.trip);
-    b.setAttribute('aria-label',`${t==='go'?'Going, pick-up':'Return, drop-off'}: ${p} of ${L.length} present`);
+    b.setAttribute('aria-label',`${t==='go'?'Going, pick-up':'Return, drop-off'}: ${p} of ${due} present${a?`, ${a} absent`:''}`);
   }
-  $('#c-all').textContent=tot;$('#c-not').textContent=tot-pr;$('#c-yes').textContent=pr;
-  $('#c-not').classList.toggle('warn',tot-pr>0);
+  $('#c-all').textContent=tot;$('#c-not').textContent=left;$('#c-yes').textContent=pr;$('#c-ab').textContent=ab;
+  $('#c-not').classList.toggle('warn',left>0);
   $('#dlabel').textContent=fmtDay(st.date);$('#date').value=st.date;$('#tod').hidden=st.date===today();
   for(const b of document.querySelectorAll('.chips button'))b.setAttribute('aria-pressed',b.dataset.f===st.filter);
   $('.bulk').hidden=!tot;
@@ -451,22 +497,50 @@ function setView(v){
 }
 
 // ---- actions ----
-function setP(dt,id,v){
-  const d=days[dt]||(days[dt]={});
-  if(v)d[id]=true;else delete d[id];
-  if(!Object.keys(d).length)delete days[dt];
-  save();render();
-}
+// Ticking marks present; unticking clears the mark. Ticking an absent student marks them present.
+function setP(dt,id,v){put(days,dt,id,v?true:null);save();render()}
 
+// Mark all present and Clear all ticks both leave absent marks alone.
 function bulk(v){
   const list=riders();
   if(!list.length)return;
-  const D=days,dt=st.date,prev=D[dt]?{...D[dt]}:null;
-  if(v)D[dt]=Object.fromEntries(list.map(s=>[s.id,true]));else delete D[dt];
+  const D=days,dt=st.date,prev=D[dt]?{...D[dt]}:null,next={};
+  for(const [id,x] of Object.entries(D[dt]||{}))if(x==='a')next[id]='a';
+  if(v)for(const s of list)if(next[s.id]!=='a')next[s.id]=true;
+  if(Object.keys(next).length)D[dt]=next;else delete D[dt];
+  const ab=list.filter(s=>next[s.id]==='a').length;
   save();render();
   // Undo restores the same trip's record, even if the view has switched trips since.
-  toast(v?'Everyone marked present':'All ticks cleared',()=>{if(prev)D[dt]=prev;else delete D[dt];save();render()});
+  toast(v?(ab?`Everyone marked present except ${ab} absent`:'Everyone marked present'):(ab?'All ticks cleared. Absent marks are kept.':'All ticks cleared'),()=>{if(prev)D[dt]=prev;else delete D[dt];save();render()});
 }
+
+// ---- the ⋯ action sheet: mark absent for this trip and day, or edit details ----
+const moreBtn=id=>[...document.querySelectorAll('#list [data-more]')].find(b=>b.dataset.more===id);
+function openMenu(id){
+  const s=students.find(x=>x.id===id);if(!s)return;
+  menuId=id;
+  const a=isA(id),other=st.trip==='go'?'return':'going';
+  $('#m-n').textContent=s.n;
+  $('#m-sub').textContent=`${st.trip==='go'?'Going (pick-up)':'Return (drop-off)'} trip, ${fmtDay(st.date)}.`+(s.t==='both'?` The ${other} trip is marked separately.`:'');
+  $('#m-ab').textContent=a?'Remove absent mark':'Mark absent';
+  $('#m-ab').classList.toggle('neg',!a);
+  $('#mo').hidden=false;$('#m-ab').focus();
+}
+function closeMenu(refocus){
+  const id=menuId;$('#mo').hidden=true;menuId=null;
+  if(refocus&&id)moreBtn(id)?.focus({preventScroll:true});
+}
+$('#m-ab').onclick=()=>{
+  const id=menuId,s=students.find(x=>x.id===id);
+  if(!s){closeMenu(false);return}
+  // Undo works on the trip and day the mark was made on, even if the view has moved since.
+  const D=days,dt=st.date,was=D[dt]?.[id],t=TRIP[st.trip];
+  put(D,dt,id,was==='a'?null:'a');save();render();closeMenu(true);
+  toast(was==='a'?`${s.n} is no longer marked absent`:`${s.n} marked absent for the ${t} trip`,()=>{put(D,dt,id,was);save();render()});
+};
+$('#m-ed').onclick=()=>{const id=menuId;closeMenu(false);back=moreBtn(id)||null;openEd(id,false)};
+$('#m-x').onclick=()=>closeMenu(true);
+$('#mo').addEventListener('click',e=>{if(e.target.id==='mo')closeMenu(true)});
 
 function openEd(id,phone){
   editing=id;delArm=false;
@@ -495,6 +569,7 @@ $('#q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
 for(const b of document.querySelectorAll('.chips button'))b.onclick=()=>{st.filter=b.dataset.f;render()};
 $('#list').addEventListener('change',e=>{const id=e.target.dataset?.id;if(id)setP(st.date,id,e.target.checked)});
 $('#list').addEventListener('click',e=>{
+  const m=e.target.closest('[data-more]');if(m){openMenu(m.dataset.more);return}
   const b=e.target.closest('[data-ed]');if(b){back=b;openEd(b.dataset.ed,!!b.dataset.fp);return}
   if(e.target.closest('[data-csv]'))$('#csvin').click();
   else if(e.target.closest('[data-add]')){back=null;openEd(null,false)}
@@ -513,8 +588,9 @@ $('#mt').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 $('#csv').onclick=()=>{
   const dts=monthDays();
   const q=v=>{v=String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const rows=[['Name','Class','Blk','Contact',...dts.map(d=>{const x=parse(d);return `${x.getDate()}/${x.getMonth()+1}`}),'Days present'],
-    ...riders().map(s=>[s.n,s.c,s.b,s.p,...dts.map(d=>isP(s.id,d)?'P':'A'),dts.filter(d=>isP(s.id,d)).length])];
+  // P is present, A is absent, and a blank cell is not marked.
+  const rows=[['Name','Class','Blk','Contact',...dts.map(d=>{const x=parse(d);return `${x.getDate()}/${x.getMonth()+1}`}),'Days present','Days absent'],
+    ...riders().map(s=>[s.n,s.c,s.b,s.p,...dts.map(d=>isP(s.id,d)?'P':isA(s.id,d)?'A':''),dts.filter(d=>isP(s.id,d)).length,dts.filter(d=>isA(s.id,d)).length])];
   download(`bus-attendance-${st.month}-${TRIP[st.trip]}.csv`,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
 };
 
@@ -550,7 +626,7 @@ $('#f-p').addEventListener('input',e=>{
 });
 $('#f-x').onclick=closeEd;
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeEd()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeEd()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#mo').hidden)closeMenu(true);else if(!$('#ov').hidden)closeEd()});
 $('#f-del').onclick=()=>{
   if(!delArm){delArm=true;$('#f-del').textContent='Tap again to remove';return}
   const s=students.find(x=>x.id===editing);
